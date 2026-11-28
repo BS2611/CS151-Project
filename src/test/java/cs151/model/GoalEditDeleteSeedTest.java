@@ -99,15 +99,15 @@ class GoalEditDeleteSeedTest extends BackendTestBase {
                 }
             }
         }
-        assertEquals(18, tasks);
+        assertEquals(30, tasks);
     }
 
     @Test
-    void seedingTwiceStillGivesThreeGoalsWithThreeMilestones() {
+    void seedingTwiceStillGivesFiveGoalsWithThreeMilestones() {
         SeedData.seedIfEmpty(planner);
         SeedData.seedIfEmpty(planner);
 
-        assertEquals(3, planner.getAllGoals().size());
+        assertEquals(5, planner.getAllGoals().size());
         for (Goal g : planner.getAllGoals()) {
             assertEquals(3, planner.getMilestonesForGoal(g.getId()).size());
         }

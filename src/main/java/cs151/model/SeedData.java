@@ -3,7 +3,7 @@ package cs151.model;
 import java.time.LocalDate;
 
 /**
- * Populates an empty database with exactly 3 goals, 3 milestones per goal, 2 tasks per milestone and
+ * Populates an empty database with exactly 5 goals, 3 milestones per goal, 2 tasks per milestone and
  * 2 progress entries per task. Dates are relative to today because a goal's target date must be today or later.
  */
 public final class SeedData {
@@ -24,7 +24,9 @@ public final class SeedData {
                 "Master Data Structures and Algorithms",
                 "Get comfortable with core data structures and interview-style problems.",
                 GoalCategory.ACADEMIC,
-                today.plusDays(90)
+                today.plusDays(90),
+                GoalStatus.IN_PROGRESS,
+                40
         );
 
         Milestone arrays = planner.createMilestone(
@@ -125,7 +127,9 @@ public final class SeedData {
                 "Land a Summer Internship",
                 "Apply to software engineering internships for next summer.",
                 GoalCategory.CAREER,
-                today.plusDays(150)
+                today.plusDays(150),
+                GoalStatus.ON_HOLD,
+                60
         );
 
         Milestone resume = planner.createMilestone(
@@ -226,7 +230,9 @@ public final class SeedData {
                 "Run a 10K",
                 "Build up running endurance to finish a 10K race.",
                 GoalCategory.HEALTH,
-                today.plusDays(120)
+                today.plusDays(120),
+                GoalStatus.COMPLETED,
+                100
         );
 
         Milestone three = planner.createMilestone(
@@ -322,6 +328,218 @@ public final class SeedData {
         progress(planner, eightTask2, today.minusDays(1),
                 "Next steps: practice hydration and pacing on long runs.");
 
+        // Goal 4: Learn Spanish
+        Goal spanish = planner.createGoal(
+                "Learn Spanish",
+                "Build enough Spanish vocabulary and confidence for everyday conversations.",
+                GoalCategory.PERSONAL,
+                today.plusDays(180),
+                GoalStatus.ABANDONED,
+                25
+        );
+        Milestone spanishVocabulary = planner.createMilestone(
+                spanish.getId(),
+                "Learn essential vocabulary",
+                today.plusDays(30),
+                null
+        );
+
+        Task spanishVocabularyTask1 = planner.createTask(
+                spanishVocabulary.getId(),
+                "Study common greetings and introductions",
+                today.plusDays(10),
+                TaskPriority.MEDIUM,
+                null
+        );
+
+        progress(planner, spanishVocabularyTask1, today.minusDays(6),
+                "Memorized greetings and practiced pronunciation.");
+        progress(planner, spanishVocabularyTask1, today.minusDays(2),
+                "Recorded a short self-introduction using the new vocabulary.");
+
+        Task spanishVocabularyTask2 = planner.createTask(
+                spanishVocabulary.getId(),
+                "Learn numbers, dates and common questions",
+                today.plusDays(15),
+                TaskPriority.HIGH,
+                null
+        );
+
+        progress(planner, spanishVocabularyTask2, today.minusDays(5),
+                "Completed flashcards for numbers one through one hundred.");
+        progress(planner, spanishVocabularyTask2, today.minusDays(1),
+                "Practiced asking and answering basic date questions.");
+        Milestone spanishSpeaking = planner.createMilestone(
+                spanish.getId(),
+                "Practice listening and speaking",
+                today.plusDays(90),
+                null
+        );
+
+        Task spanishSpeakingTask1 = planner.createTask(
+                spanishSpeaking.getId(),
+                "Listen to beginner Spanish conversations",
+                today.plusDays(40),
+                TaskPriority.MEDIUM,
+                null
+        );
+
+        progress(planner, spanishSpeakingTask1, today.minusDays(6),
+                "Listened to two beginner dialogues and identified familiar words.");
+        progress(planner, spanishSpeakingTask1, today.minusDays(2),
+                "Wrote down five new phrases from the listening practice.");
+
+        Task spanishSpeakingTask2 = planner.createTask(
+                spanishSpeaking.getId(),
+                "Complete weekly speaking practice",
+                today.plusDays(60),
+                TaskPriority.HIGH,
+                null
+        );
+
+        progress(planner, spanishSpeakingTask2, today.minusDays(5),
+                "Practiced ordering food and introducing myself aloud.");
+        progress(planner, spanishSpeakingTask2, today.minusDays(1),
+                "Recorded a five-minute speaking exercise for review.");
+        Milestone spanishConversation = planner.createMilestone(
+                spanish.getId(),
+                "Hold a basic conversation",
+                today.plusDays(160),
+                null
+        );
+
+        Task spanishConversationTask1 = planner.createTask(
+                spanishConversation.getId(),
+                "Prepare conversation prompts",
+                today.plusDays(110),
+                TaskPriority.MEDIUM,
+                null
+        );
+
+        progress(planner, spanishConversationTask1, today.minusDays(6),
+                "Created prompts about family, school and hobbies.");
+        progress(planner, spanishConversationTask1, today.minusDays(2),
+                "Reviewed the prompts with a language-learning partner.");
+
+        Task spanishConversationTask2 = planner.createTask(
+                spanishConversation.getId(),
+                "Complete a ten-minute conversation",
+                today.plusDays(140),
+                TaskPriority.HIGH,
+                null
+        );
+
+        progress(planner, spanishConversationTask2, today.minusDays(5),
+                "Scheduled a conversation practice session.");
+        progress(planner, spanishConversationTask2, today.minusDays(1),
+                "Paused the goal after changing study priorities.");
+
+        // Goal 5: Save for Traveling to Europe
+        Goal europeTravel = planner.createGoal(
+                "Save for Traveling to Europe",
+                "Save enough money to take a memorable trip across Europe.",
+                GoalCategory.PERSONAL,
+                today.plusDays(210),
+                GoalStatus.NOT_STARTED,
+                0
+        );
+
+        Milestone europeBudget = planner.createMilestone(
+                europeTravel.getId(),
+                "Plan the travel budget",
+                today.plusDays(30),
+                null
+        );
+
+        Task europeBudgetTask1 = planner.createTask(
+                europeBudget.getId(),
+                "Estimate transportation and lodging costs",
+                today.plusDays(10),
+                TaskPriority.MEDIUM,
+                null
+        );
+
+        progress(planner, europeBudgetTask1, today.minusDays(6),
+                "Compared estimated flight and hotel costs for possible destinations.");
+        progress(planner, europeBudgetTask1, today.minusDays(2),
+                "Created an initial budget for transportation and lodging.");
+
+        Task europeBudgetTask2 = planner.createTask(
+                europeBudget.getId(),
+                "Choose possible European destinations",
+                today.plusDays(15),
+                TaskPriority.HIGH,
+                null
+        );
+
+        progress(planner, europeBudgetTask2, today.minusDays(5),
+                "Researched several European cities and their travel seasons.");
+        progress(planner, europeBudgetTask2, today.minusDays(1),
+                "Shortlisted three destinations for the future trip.");
+        Milestone europeSavingsPlan = planner.createMilestone(
+                europeTravel.getId(),
+                "Create a travel savings plan",
+                today.plusDays(90),
+                null
+        );
+
+        Task europeSavingsTask1 = planner.createTask(
+                europeSavingsPlan.getId(),
+                "Set a monthly travel savings target",
+                today.plusDays(40),
+                TaskPriority.MEDIUM,
+                null
+        );
+
+        progress(planner, europeSavingsTask1, today.minusDays(6),
+                "Calculated a realistic monthly amount to save for the trip.");
+        progress(planner, europeSavingsTask1, today.minusDays(2),
+                "Added the monthly travel savings target to the budget.");
+
+        Task europeSavingsTask2 = planner.createTask(
+                europeSavingsPlan.getId(),
+                "Open a separate travel savings account",
+                today.plusDays(60),
+                TaskPriority.HIGH,
+                null
+        );
+
+        progress(planner, europeSavingsTask2, today.minusDays(5),
+                "Compared savings account options for the travel fund.");
+        progress(planner, europeSavingsTask2, today.minusDays(1),
+                "Selected an account to use for future travel savings.");
+        Milestone europeBookings = planner.createMilestone(
+                europeTravel.getId(),
+                "Prepare for booking the trip",
+                today.plusDays(180),
+                null
+        );
+
+        Task europeBookingsTask1 = planner.createTask(
+                europeBookings.getId(),
+                "Track flight and accommodation prices",
+                today.plusDays(120),
+                TaskPriority.MEDIUM,
+                null
+        );
+
+        progress(planner, europeBookingsTask1, today.minusDays(6),
+                "Created a list of websites for tracking travel prices.");
+        progress(planner, europeBookingsTask1, today.minusDays(2),
+                "Recorded current flight and hotel prices for comparison.");
+
+        Task europeBookingsTask2 = planner.createTask(
+                europeBookings.getId(),
+                "Create a list of required travel documents",
+                today.plusDays(150),
+                TaskPriority.HIGH,
+                null
+        );
+
+        progress(planner, europeBookingsTask2, today.minusDays(5),
+                "Checked passport and visa requirements for the shortlisted destinations.");
+        progress(planner, europeBookingsTask2, today.minusDays(1),
+                "Created a checklist for travel documents and reservations.");
     }
 
     /** Adds a progress entry with a past entry date so the Entry Date sort order is visible. */
