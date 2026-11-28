@@ -529,3 +529,209 @@
 .suggest-kind { -fx-background-color: #F3F4F6; -fx-background-radius: 6; -fx-padding: 2 8 2 8; -fx-font-size: 11px; -fx-font-weight: bold; -fx-text-fill: #4B5563; }
 .suggest-text { -fx-text-fill: #111827; -fx-font-weight: bold; }
 .suggest-detail { -fx-text-fill: #6B7280; -fx-font-size: 12px; }
+
+/* =====================================================================================================
+   Round 8: Dashboard, Goal Status window and the new Home page (from the Figma "Overview Dashboard").
+   Only the -ds-* colours above are used.
+   ===================================================================================================== */
+
+/* ---------- summary cards ---------- */
+.kpi-card {
+    -fx-background-color: -ds-surface; -fx-background-radius: 14;
+    -fx-border-color: -ds-border; -fx-border-radius: 14;
+    -fx-padding: 18 20 18 20; -fx-spacing: 6;
+    -fx-min-height: 172; -fx-pref-height: 172;
+    -fx-effect: dropshadow(gaussian, rgba(17,24,39,0.05), 12, 0, 0, 2);
+}
+.kpi-icon {
+    -fx-background-radius: 20;
+    -fx-min-width: 40; -fx-min-height: 40; -fx-pref-width: 40; -fx-pref-height: 40; -fx-max-width: 40; -fx-max-height: 40;
+    -fx-alignment: center;
+}
+.kpi-icon .ikonli-font-icon { -fx-icon-size: 17; }
+.kpi-icon-indigo { -fx-background-color: -ds-indigo-light; }
+.kpi-icon-indigo .ikonli-font-icon { -fx-icon-color: -ds-indigo; }
+.kpi-icon-green { -fx-background-color: -ds-success-light; }
+.kpi-icon-green .ikonli-font-icon { -fx-icon-color: -ds-success; }
+.kpi-icon-amber { -fx-background-color: #FFEDD5; }
+.kpi-icon-amber .ikonli-font-icon { -fx-icon-color: #EA580C; }
+.kpi-icon-teal { -fx-background-color: #CCFBF1; }
+.kpi-icon-teal .ikonli-font-icon { -fx-icon-color: #0F766E; }
+
+.kpi-badge {
+    -fx-background-color: -ds-neutral-light; -fx-text-fill: #475467; -fx-background-radius: 20;
+    -fx-padding: 3 10 3 10; -fx-font-size: 11px; -fx-font-weight: bold;
+}
+.kpi-badge-indigo { -fx-background-color: -ds-indigo-light; -fx-text-fill: #4338CA; }
+.kpi-badge-green { -fx-background-color: -ds-success-light; -fx-text-fill: #047857; }
+.kpi-badge-amber { -fx-background-color: #FFEDD5; -fx-text-fill: #9A3412; }
+.kpi-badge-teal { -fx-background-color: #CCFBF1; -fx-text-fill: #0F766E; }
+.kpi-badge-danger { -fx-background-color: -ds-danger; -fx-text-fill: white; }
+
+.kpi-label { -fx-text-fill: -ds-text-2; -fx-font-size: 11px; -fx-font-weight: bold; }
+.kpi-value { -fx-text-fill: -ds-text; -fx-font-size: 30px; -fx-font-weight: bold; }
+.kpi-sub { -fx-text-fill: -ds-text-2; -fx-font-size: 12px; }
+
+/* ---------- side panels ---------- */
+.panel {
+    -fx-background-color: -ds-surface; -fx-background-radius: 14;
+    -fx-border-color: -ds-border; -fx-border-radius: 14;
+    -fx-padding: 18; -fx-spacing: 12;
+    -fx-effect: dropshadow(gaussian, rgba(17,24,39,0.05), 12, 0, 0, 2);
+}
+.panel-danger { -fx-background-color: #FEF2F2; -fx-border-color: #FECACA; }
+.panel-title { -fx-text-fill: -ds-text; -fx-font-size: 16px; -fx-font-weight: bold; }
+.panel-icon {
+    -fx-background-radius: 20;
+    -fx-min-width: 32; -fx-min-height: 32; -fx-pref-width: 32; -fx-pref-height: 32; -fx-max-width: 32; -fx-max-height: 32;
+    -fx-alignment: center;
+}
+.panel-icon-danger { -fx-background-color: #FEE2E2; }
+.panel-icon-danger .ikonli-font-icon { -fx-icon-size: 15; -fx-icon-color: -ds-danger; }
+.list-item {
+    -fx-background-color: white; -fx-background-radius: 10;
+    -fx-border-color: -ds-border; -fx-border-radius: 10;
+    -fx-padding: 12 14 12 14; -fx-cursor: hand;
+}
+.list-item:hover { -fx-border-color: #C7CCD6; }
+.kind-tag {
+    -fx-background-color: #EAECF0; -fx-text-fill: #475467; -fx-background-radius: 4;
+    -fx-padding: 2 6 2 6; -fx-font-size: 10px; -fx-font-weight: bold;
+}
+.overdue-text { -fx-text-fill: -ds-danger; -fx-font-size: 12px; -fx-font-weight: bold; }
+.due-chip { -fx-background-radius: 6; -fx-padding: 3 8 3 8; -fx-font-size: 11px; -fx-font-weight: bold; }
+.due-chip-soon { -fx-background-color: #FFEDD5; -fx-text-fill: #9A3412; }
+.due-chip-later { -fx-background-color: -ds-neutral-light; -fx-text-fill: #475467; }
+.empty-icon { -fx-icon-size: 16; -fx-icon-color: -ds-success; }
+
+.cadence-banner {
+    -fx-background-color: -ds-indigo-light; -fx-background-radius: 14;
+    -fx-border-color: #C7D2FE; -fx-border-radius: 14; -fx-padding: 18 20 18 20;
+}
+.cadence-icon {
+    -fx-background-color: -ds-indigo; -fx-background-radius: 24; -fx-alignment: center;
+    -fx-min-width: 44; -fx-min-height: 44; -fx-pref-width: 44; -fx-pref-height: 44; -fx-max-width: 44; -fx-max-height: 44;
+}
+.cadence-icon .ikonli-font-icon { -fx-icon-size: 18; -fx-icon-color: white; }
+.cadence-eyebrow { -fx-text-fill: -ds-indigo; }
+
+/* ---------- goals table on the Dashboard ---------- */
+.dash-table .column-header-background { -fx-background-radius: 0; }
+.dash-table .table-row-cell:filled { -fx-cursor: hand; }
+.dash-table .table-row-cell:empty { -fx-border-color: transparent; }
+
+/* ---------- Home page ---------- */
+.action-card { -fx-min-height: 256; -fx-pref-height: 256; -fx-spacing: 10; }
+.glance-stat { -fx-background-color: -ds-neutral-light; -fx-background-radius: 20; -fx-padding: 6 14 6 12; }
+
+/* ---------- Goal Status window ---------- */
+/* the window is transparent, so the card's shadow can fade out around it (this must come after ".root") */
+.status-window { -fx-background-color: transparent; }
+.goal-pie { -fx-background-color: transparent; -fx-padding: 0; }
+.goal-pie .chart-content { -fx-padding: 0; }
+.goal-pie .chart-pie-label { -fx-fill: -ds-text; -fx-font-size: 12px; -fx-font-weight: bold; }
+.goal-pie .chart-pie-label-line { -fx-stroke: #98A2B3; }
+.goal-pie .chart-pie { -fx-border-color: white; -fx-border-width: 2; -fx-background-insets: 0; -fx-border-insets: 0; }
+.pie-main .default-color0.chart-pie { -fx-pie-color: -ds-indigo; -fx-background-color: -ds-indigo; }
+.pie-ok .default-color0.chart-pie { -fx-pie-color: -ds-success; -fx-background-color: -ds-success; }
+.goal-pie .default-color1.chart-pie { -fx-pie-color: #EAECF0; -fx-background-color: #EAECF0; }
+.donut-hole { -fx-fill: white; -fx-stroke: transparent; }
+.donut-value { -fx-text-fill: -ds-text; -fx-font-size: 24px; -fx-font-weight: bold; }
+.legend-dot {
+    -fx-background-radius: 6;
+    -fx-min-width: 10; -fx-min-height: 10; -fx-pref-width: 10; -fx-pref-height: 10; -fx-max-width: 10; -fx-max-height: 10;
+}
+.legend-dot-main { -fx-background-color: -ds-indigo; }
+.legend-dot-ok { -fx-background-color: -ds-success; }
+.legend-dot-rest { -fx-background-color: #EAECF0; }
+
+/* =====================================================================================================
+   Round 9: Dashboard polish (Material-style goals table, side panel actions, sidebar and top bar details)
+   ===================================================================================================== */
+
+/* ---------- small buttons in headers ---------- */
+.button-sm { -fx-padding: 8 16 8 16; -fx-font-size: 13px; }
+
+/* ---------- top bar: today chip and keyboard hint ---------- */
+.date-chip .ikonli-font-icon { -fx-icon-size: 13; -fx-icon-color: -ds-text-2; }
+.today-chip { -fx-background-color: -ds-surface; -fx-border-color: -ds-border; -fx-border-radius: 20; -fx-font-weight: bold; }
+.kbd-hint {
+    -fx-background-color: #E4E7EC; -fx-background-radius: 6; -fx-text-fill: #475467;
+    -fx-font-size: 10px; -fx-font-weight: bold; -fx-padding: 2 7 2 7;
+}
+.topbar-search { -fx-padding: 9 66 9 38; }
+
+/* ---------- sidebar: version, section label, goal count, database chip ---------- */
+.brand-sub { -fx-font-size: 11px; -fx-text-fill: -ds-text-2; }
+.nav-section { -fx-font-size: 11px; -fx-font-weight: bold; -fx-text-fill: #98A2B3; -fx-padding: 4 14 4 14; }
+.nav-badge {
+    -fx-background-color: -ds-neutral-light; -fx-text-fill: #475467; -fx-background-radius: 10;
+    -fx-padding: 1 8 1 8; -fx-font-size: 11px; -fx-font-weight: bold;
+}
+.nav-badge-active { -fx-background-color: rgba(255,255,255,0.25); -fx-text-fill: white; }
+.db-chip {
+    -fx-background-color: #ECFDF3; -fx-background-radius: 10; -fx-border-color: #ABEFC6; -fx-border-radius: 10;
+    -fx-padding: 9 12 9 12;
+}
+.db-dot {
+    -fx-background-color: -ds-success; -fx-background-radius: 6;
+    -fx-min-width: 8; -fx-min-height: 8; -fx-pref-width: 8; -fx-pref-height: 8; -fx-max-width: 8; -fx-max-height: 8;
+}
+.db-chip-text { -fx-font-size: 11px; -fx-font-weight: bold; -fx-text-fill: #067647; }
+
+/* ---------- filter chips with the indigo selected state of the design ---------- */
+.chip-indigo:selected, .chip-indigo:selected:hover { -fx-background-color: -ds-indigo; -fx-text-fill: white; -fx-font-weight: bold; }
+.count-chip {
+    -fx-background-color: -ds-neutral-light; -fx-text-fill: #475467; -fx-background-radius: 20;
+    -fx-padding: 4 12 4 12; -fx-font-size: 12px; -fx-font-weight: bold;
+}
+
+/* ---------- Material-style data table ---------- */
+.md-table .column-header-background { -fx-background-color: white; -fx-background-radius: 0; }
+.md-table .column-header, .md-table .filler {
+    -fx-background-color: white; -fx-size: 52; -fx-border-color: transparent transparent #E4E7EC transparent;
+}
+.md-table .column-header .label { -fx-text-fill: #667085; -fx-font-size: 11px; -fx-font-weight: bold; -fx-padding: 0 0 0 12; }
+.md-table .column-header .arrow { -fx-background-color: -ds-indigo; }
+.md-table .table-row-cell { -fx-background-color: white; -fx-border-color: transparent transparent #EEF0F3 transparent; }
+.md-table .table-row-cell:hover { -fx-background-color: #F8F9FC; }
+.md-table .table-row-cell:filled { -fx-cursor: hand; }
+.md-table .table-row-cell:empty { -fx-background-color: white; -fx-border-color: transparent; }
+.md-table .table-cell { -fx-padding: 0 8 0 12; }
+
+.avatar-chip {
+    -fx-background-radius: 20;
+    -fx-min-width: 36; -fx-min-height: 36; -fx-pref-width: 36; -fx-pref-height: 36; -fx-max-width: 36; -fx-max-height: 36;
+    -fx-alignment: center;
+}
+.avatar-chip .ikonli-font-icon { -fx-icon-size: 14; }
+.avatar-academic  { -fx-background-color: #DBEAFE; } .avatar-academic .ikonli-font-icon  { -fx-icon-color: #1D4ED8; }
+.avatar-career    { -fx-background-color: #E0E7FF; } .avatar-career .ikonli-font-icon    { -fx-icon-color: #4338CA; }
+.avatar-health    { -fx-background-color: #DCFCE7; } .avatar-health .ikonli-font-icon    { -fx-icon-color: #15803D; }
+.avatar-financial { -fx-background-color: #FEF3C7; } .avatar-financial .ikonli-font-icon { -fx-icon-color: #B45309; }
+.avatar-personal  { -fx-background-color: #F2F4F7; } .avatar-personal .ikonli-font-icon  { -fx-icon-color: #475467; }
+.avatar-other     { -fx-background-color: #EAECF0; } .avatar-other .ikonli-font-icon     { -fx-icon-color: #667085; }
+
+/* overdue goals in the table */
+.date-icon-late { -fx-icon-size: 14; -fx-icon-color: -ds-danger; }
+.cell-title-late { -fx-font-size: 14px; -fx-font-weight: bold; -fx-text-fill: #B91C1C; }
+.cell-sub-late { -fx-font-size: 12px; -fx-text-fill: #B91C1C; }
+
+/* ---------- side panels ---------- */
+.alert-icon { -fx-icon-size: 20; -fx-icon-color: -ds-danger; }
+.alert-icon-ok { -fx-icon-color: -ds-success; }
+.panel-title-danger { -fx-text-fill: #B91C1C; }
+.due-text { -fx-font-size: 12px; -fx-font-weight: bold; -fx-text-fill: -ds-text; }
+.list-item-highlight { -fx-background-color: #EEF2FF; -fx-border-color: #C7D2FE; }
+.list-item-highlight:hover { -fx-border-color: #A5B4FC; }
+
+.mini-button {
+    -fx-background-radius: 8; -fx-border-radius: 8; -fx-padding: 5 11 5 11;
+    -fx-font-size: 12px; -fx-font-weight: bold; -fx-cursor: hand;
+}
+.mini-done { -fx-background-color: #047857; -fx-text-fill: white; }
+.mini-done:hover { -fx-background-color: #065F46; }
+.mini-done .ikonli-font-icon { -fx-icon-size: 11; -fx-icon-color: white; }
+.mini-plain { -fx-background-color: white; -fx-border-color: -ds-border; -fx-text-fill: -ds-text; }
+.mini-plain:hover { -fx-background-color: #F3F4F6; }
+.mini-plain .ikonli-font-icon { -fx-icon-size: 12; -fx-icon-color: -ds-text-2; }

@@ -1,0 +1,172 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ProgressBar?>
+<?import javafx.scene.control.ScrollPane?>
+<?import javafx.scene.control.TableColumn?>
+<?import javafx.scene.control.TableView?>
+<?import javafx.scene.layout.ColumnConstraints?>
+<?import javafx.scene.layout.FlowPane?>
+<?import javafx.scene.layout.GridPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.layout.VBox?>
+<?import org.kordamp.ikonli.javafx.FontIcon?>
+
+<!-- Dashboard page: greeting header, four summary cards, the goals TableView and the side panels (Figma "Overview Dashboard"). -->
+<HBox styleClass="app-shell"
+      xmlns="http://javafx.com/javafx"
+      xmlns:fx="http://javafx.com/fxml"
+      fx:controller="cs151.controller.DashboardController">
+
+    <fx:include source="sidebar-view.fxml"/>
+
+    <VBox HBox.hgrow="ALWAYS" minWidth="0.0">
+        <fx:include source="topbar-view.fxml"/>
+        <ScrollPane styleClass="content-scroll" fitToWidth="true" hbarPolicy="NEVER" VBox.vgrow="ALWAYS">
+        <HBox alignment="TOP_CENTER" minWidth="0.0">
+        <VBox styleClass="page" HBox.hgrow="ALWAYS" maxWidth="1400.0" minWidth="0.0">
+
+            <!-- header: quiet Back link, greeting, and the two actions -->
+            <HBox alignment="BOTTOM_LEFT" spacing="10.0">
+                <VBox spacing="6.0" HBox.hgrow="ALWAYS" minWidth="0.0">
+                    <Button text="Back to Home" onAction="#goBack" styleClass="back-link" contentDisplay="LEFT" graphicTextGap="8.0">
+                        <graphic><FontIcon iconLiteral="fas-arrow-left"/></graphic>
+                    </Button>
+                    <Label fx:id="greetingLabel" styleClass="page-title"/>
+                    <Label text="Here is your progress at a glance." styleClass="page-subtitle" wrapText="true"/>
+                </VBox>
+                <Button minWidth="-Infinity" text="View all goals" onAction="#viewAllGoals" styleClass="secondary-button, button-sm" contentDisplay="RIGHT" graphicTextGap="8.0">
+                    <graphic><FontIcon iconLiteral="fas-arrow-right"/></graphic>
+                </Button>
+                <Button minWidth="-Infinity" text="Create goal" onAction="#createGoal" styleClass="primary-button, button-sm" contentDisplay="LEFT" graphicTextGap="8.0">
+                    <graphic><FontIcon iconLiteral="fas-plus"/></graphic>
+                </Button>
+            </HBox>
+
+            <!-- four summary cards (the controller sets their width: 4 in a row, or 2 + 2 on a narrow window) -->
+            <FlowPane fx:id="kpiFlow" hgap="16.0" vgap="16.0">
+                <VBox styleClass="kpi-card">
+                    <HBox alignment="CENTER_LEFT" spacing="8.0">
+                        <StackPane styleClass="kpi-icon, kpi-icon-indigo"><FontIcon iconLiteral="fas-bullseye"/></StackPane>
+                        <Region HBox.hgrow="ALWAYS"/>
+                        <Label fx:id="activeBadge" minWidth="-Infinity" styleClass="kpi-badge, kpi-badge-indigo"/>
+                    </HBox>
+                    <Label text="ACTIVE GOALS" styleClass="kpi-label"/>
+                    <Label fx:id="activeValue" styleClass="kpi-value"/>
+                    <Label fx:id="activeSub" styleClass="kpi-sub" wrapText="true"/>
+                </VBox>
+                <VBox styleClass="kpi-card">
+                    <HBox alignment="CENTER_LEFT" spacing="8.0">
+                        <StackPane styleClass="kpi-icon, kpi-icon-green"><FontIcon iconLiteral="far-check-circle"/></StackPane>
+                        <Region HBox.hgrow="ALWAYS"/>
+                        <Label fx:id="completedBadge" minWidth="-Infinity" styleClass="kpi-badge, kpi-badge-green"/>
+                    </HBox>
+                    <Label text="COMPLETED GOALS" styleClass="kpi-label"/>
+                    <Label fx:id="completedValue" styleClass="kpi-value"/>
+                    <Label fx:id="completedSub" styleClass="kpi-sub" wrapText="true"/>
+                </VBox>
+                <VBox styleClass="kpi-card">
+                    <HBox alignment="CENTER_LEFT" spacing="8.0">
+                        <StackPane styleClass="kpi-icon, kpi-icon-amber"><FontIcon iconLiteral="far-clock"/></StackPane>
+                        <Region HBox.hgrow="ALWAYS"/>
+                        <Label fx:id="dueBadge" minWidth="-Infinity" styleClass="kpi-badge"/>
+                    </HBox>
+                    <Label text="DUE THIS WEEK" styleClass="kpi-label"/>
+                    <Label fx:id="dueValue" styleClass="kpi-value"/>
+                    <Label fx:id="dueSub" styleClass="kpi-sub" wrapText="true"/>
+                </VBox>
+                <VBox styleClass="kpi-card">
+                    <HBox alignment="CENTER_LEFT" spacing="8.0">
+                        <StackPane styleClass="kpi-icon, kpi-icon-teal"><FontIcon iconLiteral="fas-chart-line"/></StackPane>
+                        <Region HBox.hgrow="ALWAYS"/>
+                        <Label fx:id="progressBadge" minWidth="-Infinity" styleClass="kpi-badge, kpi-badge-teal"/>
+                    </HBox>
+                    <Label text="OVERALL PROGRESS" styleClass="kpi-label"/>
+                    <Label fx:id="progressValue" styleClass="kpi-value"/>
+                    <ProgressBar fx:id="overallBar" maxWidth="Infinity" prefHeight="6.0" styleClass="bar-ok"/>
+                    <Label fx:id="progressSub" styleClass="kpi-sub" wrapText="true"/>
+                </VBox>
+            </FlowPane>
+
+            <!-- goals table (left) and side panels (right); the controller moves the side panels below on a narrow window -->
+            <GridPane fx:id="mainGrid" hgap="20.0" vgap="20.0">
+                <columnConstraints>
+                    <ColumnConstraints hgrow="ALWAYS" minWidth="0.0"/>
+                    <ColumnConstraints fx:id="sideColumn" hgrow="NEVER" minWidth="340.0" prefWidth="340.0" maxWidth="340.0"/>
+                </columnConstraints>
+
+                <!-- Material-style data table card: toolbar, filter chips, the TableView, pagination-style footer -->
+                <VBox styleClass="card" style="-fx-padding: 0; -fx-spacing: 0;" minWidth="0.0"
+                      GridPane.columnIndex="0" GridPane.rowIndex="0" GridPane.fillHeight="false" GridPane.valignment="TOP">
+                    <VBox spacing="14.0" style="-fx-padding: 22 24 14 24;">
+                        <HBox alignment="CENTER_LEFT" spacing="10.0">
+                            <VBox spacing="3.0" HBox.hgrow="ALWAYS" minWidth="0.0">
+                                <Label text="Your goals" styleClass="section-title"/>
+                                <Label text="Every goal, soonest target date first." styleClass="helper-text"/>
+                            </VBox>
+                            <Label fx:id="countChip" minWidth="-Infinity" styleClass="count-chip"/>
+                        </HBox>
+                        <FlowPane fx:id="categoryChips" hgap="8.0" vgap="8.0"/>
+                    </VBox>
+
+                    <TableView fx:id="goalsTable" styleClass="md-table" fixedCellSize="72.0">
+                        <columnResizePolicy><TableView fx:constant="CONSTRAINED_RESIZE_POLICY"/></columnResizePolicy>
+                        <columns>
+                            <TableColumn fx:id="goalColumn" text="GOAL" minWidth="186.0" prefWidth="280.0"/>
+                            <TableColumn fx:id="dateColumn" text="TARGET DATE" minWidth="144.0" prefWidth="150.0"/>
+                            <TableColumn fx:id="statusColumn" text="STATUS" minWidth="136.0" prefWidth="136.0"/>
+                            <TableColumn fx:id="progressColumn" text="PROGRESS" minWidth="104.0" prefWidth="112.0"/>
+                        </columns>
+                    </TableView>
+
+                    <HBox styleClass="table-footer" alignment="CENTER_LEFT" spacing="10.0">
+                        <Label fx:id="countLabel" styleClass="helper-text"/>
+                        <Region HBox.hgrow="ALWAYS"/>
+                        <FontIcon iconLiteral="far-hand-pointer" styleClass="hint-icon"/>
+                        <Label text="Click a goal to see its status" styleClass="helper-text"/>
+                    </HBox>
+                </VBox>
+
+                <VBox fx:id="sidePane" spacing="20.0" minWidth="0.0"
+                      GridPane.columnIndex="1" GridPane.rowIndex="0" GridPane.valignment="TOP">
+
+                    <VBox fx:id="overduePanel" styleClass="panel, panel-danger" spacing="12.0">
+                        <HBox alignment="CENTER_LEFT" spacing="10.0">
+                            <FontIcon fx:id="overdueIcon" iconLiteral="fas-exclamation-triangle" styleClass="alert-icon"/>
+                            <Label fx:id="overdueTitle" text="Overdue items" minWidth="-Infinity" styleClass="panel-title, panel-title-danger"/>
+                            <Region HBox.hgrow="ALWAYS"/>
+                            <Label fx:id="overdueTag" text="Action required" minWidth="-Infinity" styleClass="kpi-badge, kpi-badge-danger"/>
+                        </HBox>
+                        <VBox fx:id="overdueList" spacing="10.0"/>
+                    </VBox>
+
+                    <VBox styleClass="panel" spacing="12.0">
+                        <HBox alignment="CENTER_LEFT" spacing="10.0">
+                            <VBox spacing="2.0" HBox.hgrow="ALWAYS">
+                                <Label text="Upcoming milestones" styleClass="panel-title"/>
+                                <Label text="Scheduled for the next 14 days" styleClass="helper-text"/>
+                            </VBox>
+                            <FontIcon iconLiteral="far-flag" styleClass="hint-icon"/>
+                        </HBox>
+                        <VBox fx:id="upcomingList" spacing="10.0"/>
+                    </VBox>
+
+                    <HBox styleClass="cadence-banner" alignment="CENTER_LEFT" spacing="14.0">
+                        <StackPane styleClass="cadence-icon"><FontIcon iconLiteral="fas-bolt"/></StackPane>
+                        <VBox spacing="3.0" HBox.hgrow="ALWAYS" minWidth="0.0">
+                            <Label text="WEEKLY CADENCE" styleClass="kpi-label, cadence-eyebrow"/>
+                            <Label fx:id="cadenceTitle" styleClass="panel-title" wrapText="true"/>
+                            <Label fx:id="cadenceDetail" styleClass="helper-text" wrapText="true"/>
+                        </VBox>
+                    </HBox>
+                </VBox>
+            </GridPane>
+
+        </VBox>
+        </HBox>
+        </ScrollPane>
+    </VBox>
+</HBox>

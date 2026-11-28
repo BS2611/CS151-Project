@@ -12,6 +12,7 @@ import cs151.controller.MilestoneController;
 import cs151.controller.MilestoneListController;
 import cs151.controller.TaskController;
 import cs151.controller.TaskListController;
+import cs151.controller.GoalStatusController;
 import javafx.application.Application;
 import javafx.fxml.FXMLLoader;
 import cs151.view.Motion;
@@ -21,6 +22,7 @@ import javafx.scene.Parent;
 import javafx.geometry.Pos;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
+import javafx.stage.Modality;
 import javafx.stage.StageStyle;
 import javafx.scene.Scene;
 import javafx.scene.paint.Color;
@@ -48,10 +50,13 @@ public class Main extends Application {
     private static StackPane pageHost;
     private static StackPane overlayLayer;
 
+    /** The items of the sidebar that can be highlighted as the current section. */
+    public enum NavItem { HOME, DASHBOARD, GOALS }
+
     /**
-     * True while the Home page is showing, so the sidebar highlights the right item.
+     * The section that is showing, so the sidebar highlights the right item.
      */
-    private static boolean homeActive = true;
+    private static NavItem activeNav = NavItem.HOME;
 
     /**
      * Text of the breadcrumb in the top bar, set by every showXxx method.
@@ -178,8 +183,8 @@ public class Main extends Application {
         }
     }
 
-    public static boolean isHomeActive() {
-        return homeActive;
+    public static NavItem getActiveNav() {
+        return activeNav;
     }
 
     public static String getBreadcrumb() {
@@ -203,13 +208,59 @@ public class Main extends Application {
     }
 
     public static void showHomePage() throws IOException {
-        homeActive = true;
+        activeNav = NavItem.HOME;
         breadcrumb = "Home";
         setPage(loadView("home-view.fxml"));
     }
 
+    /** Shows the Dashboard page: all goals in a table (soonest target date first) plus the summary panels. */
+    public static void showDashboardPage() throws IOException {
+        activeNav = NavItem.DASHBOARD;
+        breadcrumb = "Workspace  ›  Dashboard";
+        setPage(loadView("dashboard-view.fxml"));
+    }
+
+    /**
+     * Opens the Goal Status page of a goal in its own modal window (the main window cannot be used until it is
+     * closed). The window shows the progress of the goal in a pie chart.
+     *
+     * @param goal     the goal to show
+     * @param onClosed run after the window was closed (for example to refresh the page behind it); may be null
+     */
+    public static void showGoalStatusWindow(Goal goal, Runnable onClosed) throws IOException {
+        FXMLLoader loader = createLoader("goal-status-view.fxml");
+        Parent root = loader.load();
+
+        Stage dialog = new Stage(StageStyle.TRANSPARENT);
+        dialog.initOwner(stage);
+        dialog.initModality(Modality.APPLICATION_MODAL);
+        dialog.setTitle("Goal Status");
+
+        Scene dialogScene = new Scene(root);
+        dialogScene.setFill(Color.TRANSPARENT);
+        dialogScene.getStylesheets().add(
+                Main.class.getResource("/cs151/view/css/application.css").toExternalForm());
+        dialog.setScene(dialogScene);
+
+        GoalStatusController controller = loader.getController();
+        controller.setGoal(goal, dialog);
+
+        // centre the window over the main window once its size is known
+        dialog.setOnShown(event -> {
+            dialog.setX(stage.getX() + (stage.getWidth() - dialog.getWidth()) / 2);
+            dialog.setY(stage.getY() + (stage.getHeight() - dialog.getHeight()) / 2);
+        });
+        dialog.showAndWait();
+
+        if (controller.isMilestonesRequested()) {
+            showMilestoneListPage(goal);
+        } else if (onClosed != null) {
+            onClosed.run();
+        }
+    }
+
     public static void showGoalPage() throws IOException {
-        homeActive = false;
+        activeNav = NavItem.GOALS;
         breadcrumb = "Goals  \u203A  New Goal";
         setPage(loadView("goal-view.fxml"));
     }
@@ -218,7 +269,7 @@ public class Main extends Application {
      * Shows the Goal page in edit mode for an existing goal.
      */
     public static void showEditGoalPage(Goal goal) throws IOException {
-        homeActive = false;
+        activeNav = NavItem.GOALS;
         breadcrumb = "Goals  \u203A  Edit Goal";
         FXMLLoader loader = createLoader("goal-view.fxml");
         setPage(loader.load());
@@ -233,7 +284,7 @@ public class Main extends Application {
 
 /** Shows the Goal List with the given text pre-filled in its search box (null or blank for none). */
 public static void showGoalListPage(String search) throws IOException {
-    homeActive = false;
+    activeNav = NavItem.GOALS;
     breadcrumb = "Goals";
     pendingSearch = search == null || search.isBlank() ? null : search.trim();
     setPage(loadView("goal-list-view.fxml"));
@@ -247,14 +298,14 @@ public static void showSearchPage() throws IOException {
 /** Shows the Global Search page and runs a search for the given text (null or blank for none). */
 public static void showSearchPage(String query) throws IOException {
     pendingGlobalSearch = query == null || query.isBlank() ? null : query.trim();
-    homeActive = false;
+    activeNav = NavItem.GOALS;
     breadcrumb = "Search";
     setPage(loadView("search-view.fxml"));
 }
 
 /** Shows the Milestone page (create form) with the given goal pre-selected. */
 public static void showMilestonePage(Goal goal) throws IOException {
-    homeActive = false;
+    activeNav = NavItem.GOALS;
     breadcrumb = "Goals  ›  New Milestone";
     FXMLLoader loader = createLoader("milestone-view.fxml");
     setPage(loader.load());
@@ -267,7 +318,7 @@ public static void showMilestonePage(Goal goal) throws IOException {
      * Shows the Milestone page in edit mode for an existing milestone.
      */
     public static void showMilestoneEditPage(Goal goal, Milestone milestone) throws IOException {
-        homeActive = false;
+        activeNav = NavItem.GOALS;
         breadcrumb = "Goals  ›  Milestones  ›  Edit Milestone";
 
         FXMLLoader loader = createLoader("milestone-view.fxml");
@@ -282,7 +333,7 @@ public static void showMilestonePage(Goal goal) throws IOException {
      * Shows the Milestone List page with all milestones of the given goal.
      */
     public static void showMilestoneListPage(Goal goal) throws IOException {
-        homeActive = false;
+        activeNav = NavItem.GOALS;
         breadcrumb = "Goals  \u203A  Milestones";
         FXMLLoader loader = createLoader("milestone-list-view.fxml");
         setPage(loader.load());
@@ -297,7 +348,7 @@ public static void showMilestonePage(Goal goal) throws IOException {
     public static void showTaskPage(Milestone milestone)
             throws IOException {
 
-        homeActive = false;
+        activeNav = NavItem.GOALS;
         breadcrumb = "Goals  ›  Milestones  ›  New Task";
 
         FXMLLoader loader =
@@ -317,7 +368,7 @@ public static void showMilestonePage(Goal goal) throws IOException {
     public static void showTaskListPage(Milestone milestone)
             throws IOException {
 
-        homeActive = false;
+        activeNav = NavItem.GOALS;
         breadcrumb = "Goals  ›  Milestones  ›  Tasks";
 
         FXMLLoader loader =
@@ -337,7 +388,7 @@ public static void showMilestonePage(Goal goal) throws IOException {
     public static void showProgressPage(Task task)
             throws IOException {
 
-        homeActive = false;
+        activeNav = NavItem.GOALS;
         breadcrumb = "Goals  ›  Milestones  ›  Tasks  ›  New Progress";
 
         FXMLLoader loader =
@@ -357,7 +408,7 @@ public static void showMilestonePage(Goal goal) throws IOException {
     public static void showProgressListPage(Task task)
             throws IOException {
 
-        homeActive = false;
+        activeNav = NavItem.GOALS;
         breadcrumb =
                 "Goals  ›  Milestones  ›  Tasks  ›  Progress History";
 

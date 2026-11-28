@@ -3,9 +3,14 @@
 <?import javafx.scene.control.Button?>
 <?import javafx.scene.control.Label?>
 <?import javafx.scene.control.ScrollPane?>
+<?import javafx.scene.layout.FlowPane?>
 <?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.StackPane?>
 <?import javafx.scene.layout.VBox?>
+<?import org.kordamp.ikonli.javafx.FontIcon?>
 
+<!-- Home page: greeting, a goals-at-a-glance strip and the four main actions (the Dashboard first). -->
 <HBox styleClass="app-shell"
       xmlns="http://javafx.com/javafx"
       xmlns:fx="http://javafx.com/fxml"
@@ -20,39 +25,68 @@
         <VBox styleClass="page" HBox.hgrow="ALWAYS" maxWidth="1400.0" minWidth="0.0">
 
             <HBox alignment="BOTTOM_LEFT" spacing="16.0">
-                <VBox spacing="6.0" HBox.hgrow="ALWAYS">
+                <VBox spacing="6.0" HBox.hgrow="ALWAYS" minWidth="0.0">
                     <Label text="WORKSPACE / HOME" styleClass="eyebrow"/>
                     <Label text="Personal Goal Planner" styleClass="page-title"/>
                     <Label text="Create and manage your personal goals and the milestones that lead to them." styleClass="page-subtitle" wrapText="true"/>
                 </VBox>
-                <Label fx:id="dateChip" text="Today" styleClass="date-chip" minWidth="-Infinity"/>
             </HBox>
 
-            <HBox spacing="20.0">
-                <VBox styleClass="action-card" HBox.hgrow="ALWAYS" onMouseClicked="#openGoalPage">
+            <!-- goals at a glance: the total and how many goals have each status -->
+            <VBox styleClass="toolbar-card" spacing="10.0">
+                <Label text="YOUR GOALS AT A GLANCE" styleClass="kpi-label"/>
+                <FlowPane fx:id="glanceFlow" hgap="10.0" vgap="8.0" alignment="CENTER_LEFT"/>
+            </VBox>
+
+            <!-- the four main actions; the controller sets their width (four in a row, or two by two) -->
+            <FlowPane fx:id="cardFlow" hgap="20.0" vgap="20.0">
+                <VBox styleClass="action-card" onMouseClicked="#openDashboardPage">
+                    <StackPane styleClass="kpi-icon, kpi-icon-indigo" alignment="CENTER" maxWidth="-Infinity">
+                        <FontIcon iconLiteral="fas-th-large"/>
+                    </StackPane>
+                    <Label text="Dashboard" styleClass="section-title"/>
+                    <Label text="All your goals in one table, soonest first. Click a goal to see its status."
+                           styleClass="page-subtitle" wrapText="true"/>
+                    <Region VBox.vgrow="ALWAYS"/>
+                    <Button minWidth="-Infinity" fx:id="dashboardButton" text="Dashboard" onAction="#openDashboardPage"
+                            styleClass="primary-button" contentDisplay="LEFT" graphicTextGap="8.0">
+                        <graphic><FontIcon iconLiteral="fas-th-large"/></graphic>
+                    </Button>
+                </VBox>
+
+                <VBox styleClass="action-card" onMouseClicked="#openGoalPage">
+                    <StackPane styleClass="kpi-icon, kpi-icon-green" alignment="CENTER" maxWidth="-Infinity">
+                        <FontIcon iconLiteral="fas-plus"/>
+                    </StackPane>
                     <Label text="Create a goal" styleClass="section-title"/>
                     <Label text="Define a long-term goal with a category, target date and starting status."
                            styleClass="page-subtitle" wrapText="true"/>
-                    <Button minWidth="-Infinity" fx:id="goalButton" text="Create Goal" onAction="#openGoalPage" styleClass="primary-button"/>
+                    <Region VBox.vgrow="ALWAYS"/>
+                    <Button minWidth="-Infinity" fx:id="goalButton" text="Create Goal" onAction="#openGoalPage" styleClass="secondary-button"/>
                 </VBox>
 
-                <VBox styleClass="action-card" HBox.hgrow="ALWAYS" onMouseClicked="#openGoalListPage">
+                <VBox styleClass="action-card" onMouseClicked="#openGoalListPage">
+                    <StackPane styleClass="kpi-icon, kpi-icon-amber" alignment="CENTER" maxWidth="-Infinity">
+                        <FontIcon iconLiteral="fas-flag"/>
+                    </StackPane>
                     <Label text="Your goals" styleClass="section-title"/>
                     <Label text="Browse every goal, then add milestones or review the ones you already have."
                            styleClass="page-subtitle" wrapText="true"/>
+                    <Region VBox.vgrow="ALWAYS"/>
                     <Button minWidth="-Infinity" fx:id="viewGoalsButton" text="List Goals" onAction="#openGoalListPage" styleClass="secondary-button"/>
                 </VBox>
-                <VBox styleClass="action-card" HBox.hgrow="ALWAYS" onMouseClicked="#openSearchPage">
+
+                <VBox styleClass="action-card" onMouseClicked="#openSearchPage">
+                    <StackPane styleClass="kpi-icon, kpi-icon-teal" alignment="CENTER" maxWidth="-Infinity">
+                        <FontIcon iconLiteral="fas-search"/>
+                    </StackPane>
                     <Label text="Search" styleClass="section-title"/>
                     <Label text="Search across your goals, milestones, and tasks."
                            styleClass="page-subtitle" wrapText="true"/>
-                    <Button minWidth="-Infinity"
-                            fx:id="searchButton"
-                            text="Search"
-                            onAction="#openSearchPage"
-                            styleClass="secondary-button"/>
+                    <Region VBox.vgrow="ALWAYS"/>
+                    <Button minWidth="-Infinity" fx:id="searchButton" text="Search" onAction="#openSearchPage" styleClass="secondary-button"/>
                 </VBox>
-            </HBox>
+            </FlowPane>
 
         </VBox>
         </HBox>

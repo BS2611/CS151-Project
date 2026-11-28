@@ -28,6 +28,35 @@ public enum GoalStatus {
     }
 
     /**
+     * The progress (0-100) that the Goal Status chart shows for a goal with this status.
+     * Not Started is always 0, Completed is always 100, In Progress is kept between 1 and 99, and On Hold /
+     * Abandoned show the stored (latest / final) progress.
+     *
+     * @precondition storedProgress is the goal's stored progress
+     * @postcondition the result is between 0 and 100
+     */
+    public int chartProgress(int storedProgress) {
+        int stored = Math.max(0, Math.min(100, storedProgress));
+        return switch (this) {
+            case NOT_STARTED -> 0;
+            case IN_PROGRESS -> Math.max(1, Math.min(99, stored));
+            case COMPLETED -> 100;
+            case ON_HOLD, ABANDONED -> stored;
+        };
+    }
+
+    /** One line that explains to the user where the chart value comes from. */
+    public String chartCaption() {
+        return switch (this) {
+            case NOT_STARTED -> "Not started yet, so nothing is completed.";
+            case IN_PROGRESS -> "In progress: showing the current progress.";
+            case ON_HOLD -> "On hold: showing the latest progress.";
+            case COMPLETED -> "Completed: the goal is 100% done.";
+            case ABANDONED -> "Abandoned: showing the final progress.";
+        };
+    }
+
+    /**
      * Finds the constant with this label.
      *
      * @precondition label is one of the labels of this type

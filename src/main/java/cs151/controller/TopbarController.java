@@ -68,6 +68,12 @@ public class TopbarController {
     private TextField searchField;
 
     @FXML
+    private Label kbdHint;
+
+    @FXML
+    private Label todayChip;
+
+    @FXML
     private HBox topbar;
 
     @FXML
@@ -103,6 +109,23 @@ public class TopbarController {
         }
 
         setUpSuggestions();
+
+        // Today's date chip (hidden when the window is too narrow for it) and the keyboard shortcut for the search box.
+        todayChip.setText("Today: " + cs151.view.Formats.date(java.time.LocalDate.now()));
+        topbar.widthProperty().addListener((observable, old, width) -> {
+            boolean wide = width.doubleValue() >= 900;
+            todayChip.setVisible(wide);
+            todayChip.setManaged(wide);
+        });
+        kbdHint.setText(WindowChrome.isMac() ? "⌘K" : "Ctrl K");
+        searchField.sceneProperty().addListener((observable, old, scene) -> {
+            if (scene != null) {
+                scene.getAccelerators().put(
+                        new javafx.scene.input.KeyCodeCombination(KeyCode.K,
+                                javafx.scene.input.KeyCombination.SHORTCUT_DOWN),
+                        () -> searchField.requestFocus());
+            }
+        });
 
         // The top bar is the drag handle of the frameless window (nothing happens when there is no window yet).
         WindowChrome chrome = Main.getChrome();

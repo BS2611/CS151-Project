@@ -9,14 +9,27 @@ import javafx.scene.control.Button;
 
 import java.io.IOException;
 
-/** Controller of the shared sidebar (sidebar-view.fxml): navigates to Home or the Goal List and marks the active item. */
+/** Controller of the shared sidebar (sidebar-view.fxml): navigates to Home, the Dashboard or the Goal List and marks the active item. */
 public class SidebarController {
 
     @FXML
     private Button homeNav;
 
     @FXML
+    private Button dashboardNav;
+
+    @FXML
     private Button goalsNav;
+
+    @FXML
+    private javafx.scene.control.Label goalsBadge;
+
+    private final cs151.model.GoalPlanner goalPlanner;
+
+    /** Receives the one shared GoalPlanner (dependency injection, see Main); it is only used for the goal count. */
+    public SidebarController(cs151.model.GoalPlanner goalPlanner) {
+        this.goalPlanner = goalPlanner;
+    }
 
     @FXML
     private HBox trafficLights;
@@ -26,7 +39,18 @@ public class SidebarController {
 
     @FXML
     private void initialize() {
-        (Main.isHomeActive() ? homeNav : goalsNav).getStyleClass().add("nav-item-active");
+        Button active = switch (Main.getActiveNav()) {
+            case HOME -> homeNav;
+            case DASHBOARD -> dashboardNav;
+            case GOALS -> goalsNav;
+        };
+        active.getStyleClass().add("nav-item-active");
+
+        // number of goals next to "Goals" (light on the highlighted item)
+        goalsBadge.setText(String.valueOf(goalPlanner.getAllGoals().size()));
+        if (active == goalsNav) {
+            goalsBadge.getStyleClass().add("nav-badge-active");
+        }
 
         // macOS uses the real system title bar with its own traffic lights, so nothing is drawn here for it.
         // (The custom traffic lights are kept hidden; they only exist for a frameless window.)
@@ -38,6 +62,11 @@ public class SidebarController {
     @FXML
     private void openHome() throws IOException {
         Main.showHomePage();
+    }
+
+    @FXML
+    private void openDashboard() throws IOException {
+        Main.showDashboardPage();
     }
 
     @FXML

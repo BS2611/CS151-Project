@@ -20,6 +20,7 @@ public class GoalPlanner {
     private final TaskService taskService;
     private final ProgressService progressService;
     private final SearchService searchService;
+    private final ReportGenerator reports;
 
     /**
      * Builds the services on top of the given storage.
@@ -32,6 +33,7 @@ public class GoalPlanner {
         this.taskService = new TaskService(dal, milestoneService);
         this.progressService = new ProgressService(dal, taskService);
         this.searchService = new SearchService(dal, goalService, milestoneService);
+        this.reports = new ReportGenerator(dal);
     }
 
     // ------------------------------------------------------------------ goals
@@ -164,5 +166,37 @@ public class GoalPlanner {
 
     public List<Goal> searchRelatedGoals(String query) {
         return searchService.searchRelatedGoals(query);
+    }
+
+    // ------------------------------------------------------------------ reports (Dashboard)
+
+    /** Totals for the Dashboard cards: goals, completed, active, completion rate and tasks. */
+    public OverallSummary getOverallSummary() {
+        return reports.overallSummary();
+    }
+
+    /** One row per goal with its milestone and task counts. */
+    public List<GoalOverviewRow> getGoalsOverview() {
+        return reports.goalsOverview();
+    }
+
+    /** Goals, milestones and tasks whose date has passed and that are not finished. */
+    public OverdueItems getOverdueItems() {
+        return reports.overdueItems();
+    }
+
+    /** Number of goals per status (all five statuses are present, in order). */
+    public java.util.Map<String, Integer> getStatusSummary() {
+        return reports.statusSummary();
+    }
+
+    /** Open milestones due within the next {@code days} days, earliest first. */
+    public List<UpcomingMilestone> getUpcomingMilestones(int days) {
+        return reports.upcomingMilestones(days);
+    }
+
+    /** Number of tasks completed on or after the given date. */
+    public int getTasksCompletedSince(LocalDate since) {
+        return reports.tasksCompletedSince(since);
     }
 }

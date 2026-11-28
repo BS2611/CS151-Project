@@ -36,17 +36,33 @@
         <StackPane styleClass="brand-mark">
             <Label text="G" styleClass="brand-mark-text"/>
         </StackPane>
-        <Label text="My Goal Tracker" styleClass="brand-name"/>
+        <VBox spacing="1.0">
+            <Label text="My Goal Tracker" styleClass="brand-name"/>
+            <Label text="Desktop v1.0" styleClass="brand-sub"/>
+        </VBox>
     </HBox>
+
+    <Label text="WORKSPACE" styleClass="nav-section"/>
 
     <Button fx:id="homeNav" text="Home" onAction="#openHome" styleClass="nav-item" contentDisplay="LEFT" graphicTextGap="12.0">
         <graphic><FontIcon iconLiteral="fas-home"/></graphic>
     </Button>
-    <Button fx:id="goalsNav" text="Goals" onAction="#openGoals" styleClass="nav-item" contentDisplay="LEFT" graphicTextGap="12.0">
-        <graphic><FontIcon iconLiteral="fas-flag"/></graphic>
+    <Button fx:id="dashboardNav" text="Dashboard" onAction="#openDashboard" styleClass="nav-item" contentDisplay="LEFT" graphicTextGap="12.0">
+        <graphic><FontIcon iconLiteral="fas-th-large"/></graphic>
     </Button>
+    <StackPane alignment="CENTER_RIGHT">
+        <Button fx:id="goalsNav" text="Goals" onAction="#openGoals" styleClass="nav-item" contentDisplay="LEFT" graphicTextGap="12.0">
+            <graphic><FontIcon iconLiteral="fas-flag"/></graphic>
+        </Button>
+        <Label fx:id="goalsBadge" styleClass="nav-badge" mouseTransparent="true">
+            <StackPane.margin><Insets right="12"/></StackPane.margin>
+        </Label>
+    </StackPane>
 
     <Region VBox.vgrow="ALWAYS"/>
 
-    <Label text="Goals &amp; milestones" styleClass="sidebar-footer"/>
+    <HBox styleClass="db-chip" alignment="CENTER_LEFT" spacing="8.0">
+        <Region styleClass="db-dot"/>
+        <Label text="Local database  &#183;  Saved" styleClass="db-chip-text"/>
+    </HBox>
 </VBox>

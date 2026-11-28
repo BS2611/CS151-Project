@@ -22,7 +22,14 @@
         <FontIcon iconLiteral="fas-search" styleClass="field-icon" mouseTransparent="true" StackPane.alignment="CENTER_LEFT">
             <StackPane.margin><Insets left="14"/></StackPane.margin>
         </FontIcon>
+        <Label fx:id="kbdHint" text="Ctrl K" styleClass="kbd-hint" mouseTransparent="true" StackPane.alignment="CENTER_RIGHT">
+            <StackPane.margin><Insets right="10"/></StackPane.margin>
+        </Label>
     </StackPane>
+
+    <Label fx:id="todayChip" styleClass="date-chip, today-chip" minWidth="-Infinity" contentDisplay="LEFT" graphicTextGap="8.0">
+        <graphic><FontIcon iconLiteral="far-calendar-alt"/></graphic>
+    </Label>
 
     <HBox fx:id="userChip" styleClass="user-chip" alignment="CENTER_LEFT" spacing="10.0" minWidth="-Infinity">
         <StackPane styleClass="avatar">
