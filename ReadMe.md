@@ -2,7 +2,7 @@
 
 # Who did What
 
-# Technical-Spec Final
+# Version 0.9 (improved)
 1. Bhavpreet Singh: Improved the model design. The DAL interface now covers goals, milestones, tasks, progress entries and search; DataManager was renamed SqliteDAL and FileSystemDAL is a second complete implementation, both tested by the same contract tests. GoalPlanner is now a thin facade over five services (GoalService, MilestoneService, TaskService, ProgressService, SearchService) that use only the DAL. Main creates one GoalPlanner and injects it into the controllers. Status, category and priority are enums, and Goal, Milestone, Task and ProgressEntry enforce their own rules (class invariants, documented with @precondition / @postcondition). Drew the polymorphism and class design pattern diagrams and updated the complete class diagram.
 
 # Version 0.9
