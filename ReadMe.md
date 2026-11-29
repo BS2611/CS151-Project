@@ -11,7 +11,7 @@
 1. Sujata Giri: Complete application UML class diagram and documentation.
 2. Bhavpreet Singh: Polymorphism class diagram and class design pattern diagram.
 3. Keerat Kaur: Sequence diagram, data model diagram, README update, document cleanup and final submission.
-4. 
+   
 # Version 0.9
 1. Keerat Kaur: Created the Search page UI (global search bar and results TableView) with the Search button on the Home page, and seeded the 3 Goals with 3 Milestones each.
 2. Sujata Giri: Implemented the global search across Goals, Milestones and Tasks (a Goal appears once even when several of its items match), wrote its first tests, and seeded the Tasks and Progress entries.
