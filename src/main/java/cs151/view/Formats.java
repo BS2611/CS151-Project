@@ -24,6 +24,11 @@ public final class Formats {
         return hour < 17 ? "Good afternoon" : "Good evening";
     }
 
+    /** The greeting with the user's first name, for example "Good morning, Bhav". */
+    public static String greeting(String firstName) {
+        return greeting() + ", " + firstName;
+    }
+
     /** For example "Dec 15, 2025". */
     public static String date(LocalDate date) {
         return date == null ? "" : date.format(DATE);

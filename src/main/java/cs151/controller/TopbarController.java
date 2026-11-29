@@ -80,6 +80,15 @@ public class TopbarController {
     private HBox userChip;
 
     @FXML
+    private Label avatarText;
+
+    @FXML
+    private Label userName;
+
+    @FXML
+    private Label workspaceName;
+
+    @FXML
     private HBox windowButtons;
 
     @FXML
@@ -112,8 +121,13 @@ public class TopbarController {
 
         // Today's date chip (hidden when the window is too narrow for it) and the keyboard shortcut for the search box.
         todayChip.setText("Today: " + cs151.view.Formats.date(java.time.LocalDate.now()));
+        cs151.model.AppSettings settings = Main.getSettings();
+        avatarText.setText(settings.initials());
+        userName.setText(settings.getDisplayName());
+        workspaceName.setText(settings.getWorkspaceName());
+        userChip.setCursor(javafx.scene.Cursor.HAND);
         topbar.widthProperty().addListener((observable, old, width) -> {
-            boolean wide = width.doubleValue() >= 900;
+            boolean wide = width.doubleValue() >= 900 && settings.isShowTodayChip();
             todayChip.setVisible(wide);
             todayChip.setManaged(wide);
         });
@@ -290,6 +304,12 @@ public class TopbarController {
         suggestPause.cancel();
         popup.hide();
         Main.showSearchPage(searchField.getText());
+    }
+
+    /** Clicking the user chip opens the Settings page. */
+    @FXML
+    private void openSettings() throws IOException {
+        Main.showSettingsPage();
     }
 
     @FXML

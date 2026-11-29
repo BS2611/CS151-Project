@@ -68,9 +68,11 @@ import java.util.function.Function;
  */
 public class DashboardController {
 
-    private static final double ROW_HEIGHT = 72;
+    /** Height of a table row: 72 (comfortable) or 56 (compact), chosen in Settings. */
+    private final double rowHeight = Main.getSettings().getDensity().rowHeight();
     private static final double HEADER_HEIGHT = 52;
-    private static final int UPCOMING_DAYS = 14;
+    /** How many days ahead the "Upcoming milestones" panel looks (7, 14 or 30, chosen in Settings). */
+    private final int upcomingDays = Main.getSettings().getUpcomingDays();
     private static final int MAX_SIDE_ITEMS = 4;
     private static final String ALL = "All";
 
@@ -165,6 +167,8 @@ public class DashboardController {
     @FXML
     private VBox upcomingList;
     @FXML
+    private Label upcomingSubtitle;
+    @FXML
     private Label cadenceTitle;
     @FXML
     private Label cadenceDetail;
@@ -184,7 +188,9 @@ public class DashboardController {
 
     @FXML
     private void initialize() {
-        greetingLabel.setText(Formats.greeting());
+        greetingLabel.setText(Formats.greeting(Main.getSettings().firstName()));
+        upcomingSubtitle.setText("Scheduled for the next " + upcomingDays + " days");
+        goalsTable.setFixedCellSize(rowHeight);
         setUpTable();
 
         // Responsive: four cards in a row (two by two when narrow); side panels move below the table when narrow.
@@ -303,7 +309,7 @@ public class DashboardController {
 
         // The table is as tall as its rows, so the page (not the table) scrolls.
         goalsTable.prefHeightProperty().bind(Bindings.createDoubleBinding(
-                () -> Math.max(3, rows.size()) * ROW_HEIGHT + HEADER_HEIGHT + 2, rows));
+                () -> Math.max(3, rows.size()) * rowHeight + HEADER_HEIGHT + 2, rows));
         goalsTable.minHeightProperty().bind(goalsTable.prefHeightProperty());
         goalsTable.maxHeightProperty().bind(goalsTable.prefHeightProperty());
 
@@ -652,10 +658,10 @@ public class DashboardController {
     }
 
     private void buildUpcomingPanel() {
-        List<UpcomingMilestone> upcoming = goalPlanner.getUpcomingMilestones(UPCOMING_DAYS);
+        List<UpcomingMilestone> upcoming = goalPlanner.getUpcomingMilestones(upcomingDays);
         upcomingList.getChildren().clear();
         if (upcoming.isEmpty()) {
-            upcomingList.getChildren().add(emptyState("No milestones are due in the next " + UPCOMING_DAYS + " days."));
+            upcomingList.getChildren().add(emptyState("No milestones are due in the next " + upcomingDays + " days."));
         }
         List<UpcomingMilestone> shown = upcoming.subList(0, Math.min(MAX_SIDE_ITEMS, upcoming.size()));
         for (int i = 0; i < shown.size(); i++) {

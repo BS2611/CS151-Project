@@ -147,7 +147,7 @@
                         <HBox alignment="CENTER_LEFT" spacing="10.0">
                             <VBox spacing="2.0" HBox.hgrow="ALWAYS">
                                 <Label text="Upcoming milestones" styleClass="panel-title"/>
-                                <Label text="Scheduled for the next 14 days" styleClass="helper-text"/>
+                                <Label fx:id="upcomingSubtitle" styleClass="helper-text"/>
                             </VBox>
                             <FontIcon iconLiteral="far-flag" styleClass="hint-icon"/>
                         </HBox>

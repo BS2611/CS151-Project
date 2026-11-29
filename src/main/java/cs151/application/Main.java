@@ -1,7 +1,10 @@
 package cs151.application;
 
+import cs151.model.AppSettings;
+import cs151.model.BackupService;
 import cs151.model.Goal;
 import cs151.model.GoalPlanner;
+import cs151.model.SettingsStore;
 import cs151.model.SeedData;
 import cs151.model.SqliteDAL;
 import cs151.model.Milestone;
@@ -51,7 +54,11 @@ public class Main extends Application {
     private static StackPane overlayLayer;
 
     /** The items of the sidebar that can be highlighted as the current section. */
-    public enum NavItem { HOME, DASHBOARD, GOALS }
+    public enum NavItem { HOME, DASHBOARD, GOALS, SETTINGS }
+
+    /** The user's preferences (loaded on start, changed on the Settings page). */
+    private static final SettingsStore settingsStore = new SettingsStore();
+    private static AppSettings settings = new AppSettings();
 
     /**
      * The section that is showing, so the sidebar highlights the right item.
@@ -78,6 +85,7 @@ public class Main extends Application {
         // v0.6: make sure the sample goals and milestones exist on first launch
         goalPlanner = new GoalPlanner(new SqliteDAL());
         SeedData.seedIfEmpty(goalPlanner);
+        settings = settingsStore.load();
 
         stage = primaryStage;
         // Windows/Linux: frameless window with our own buttons. macOS: the normal macOS window frame (UNIFIED:
@@ -89,6 +97,7 @@ public class Main extends Application {
         scene.getStylesheets().add(
                 Main.class.getResource("/cs151/view/css/application.css").toExternalForm()
         );
+        applySettings(scene);
         scene.setFill(Color.web("#FFFFFF"));
         Motion.install(scene);
 
@@ -138,8 +147,93 @@ public class Main extends Application {
 
         StackPane shell = new StackPane(pageHost, overlayLayer, toasts);
         shell.getStyleClass().add("window-shell");
-        pageHost.getChildren().add(loadView("home-view.fxml"));
+        // the page chosen in Settings (Home by default)
+        switch (settings.getStartPage()) {
+            case DASHBOARD -> {
+                activeNav = NavItem.DASHBOARD;
+                breadcrumb = "Workspace  ›  Dashboard";
+                pageHost.getChildren().add(loadView("dashboard-view.fxml"));
+            }
+            case GOALS -> {
+                activeNav = NavItem.GOALS;
+                breadcrumb = "Goals";
+                pageHost.getChildren().add(loadView("goal-list-view.fxml"));
+            }
+            default -> pageHost.getChildren().add(loadView("home-view.fxml"));
+        }
         return shell;
+    }
+
+    /** The preferences the pages read (name, accent colour, density, ...). */
+    public static AppSettings getSettings() {
+        return settings;
+    }
+
+    /**
+     * Makes the given preferences the current ones: saves them in the settings file and recolours the window.
+     *
+     * @throws cs151.model.PersistenceException if the file cannot be written (the preferences still apply until the app closes)
+     */
+    public static void updateSettings(AppSettings newSettings) {
+        settings = newSettings.copy();
+        if (scene != null) {
+            applySettings(scene);
+        }
+        settingsStore.save(settings);
+    }
+
+    /** Saves a backup ZIP of the goals database and the settings. */
+    public static void exportBackup(java.nio.file.Path target) {
+        BackupService.export(SqliteDAL.DEFAULT_DB_PATH, settingsStore.getFile(), target);
+    }
+
+    /**
+     * Replaces the goals database and the settings with the content of a backup ZIP and applies the restored
+     * settings (the pages read the data from the database each time, so they show it when they are reopened).
+     *
+     * @throws cs151.model.ValidationException if the file is not a valid backup (nothing is changed)
+     */
+    public static BackupService.RestoreResult importBackup(java.nio.file.Path backup) {
+        BackupService.RestoreResult result =
+                BackupService.restore(backup, SqliteDAL.DEFAULT_DB_PATH, settingsStore.getFile());
+        settings = settingsStore.load();
+        if (scene != null) {
+            applySettings(scene);
+        }
+        return result;
+    }
+
+    /** The location of the settings file (shown on the Settings page). */
+    public static java.nio.file.Path getSettingsFile() {
+        return settingsStore.getFile();
+    }
+
+    /**
+     * Puts the accent colour and density of the current preferences on a scene: the colour tokens of the
+     * stylesheet are replaced on the root node, and a "compact" style class tightens the spacing.
+     */
+    public static void applySettings(Scene target) {
+        Parent root = target.getRoot();
+        root.setStyle(settings.getAccent().toStyle());
+        root.getStyleClass().remove("compact");
+        if (settings.getDensity() == AppSettings.Density.COMPACT) {
+            root.getStyleClass().add("compact");
+        }
+    }
+
+    /** Shows the Settings page. */
+    public static void showSettingsPage() throws IOException {
+        activeNav = NavItem.SETTINGS;
+        breadcrumb = "Workspace  ›  Settings";
+        setPage(loadView("settings-view.fxml"));
+    }
+
+    /** Deletes all goals (with their milestones, tasks and progress) and stores the sample data again. */
+    public static void resetToSampleData() {
+        for (Goal goal : goalPlanner.getAllGoals()) {
+            goalPlanner.deleteGoal(goal.getId());
+        }
+        SeedData.seedIfEmpty(goalPlanner);
     }
 
     /**
@@ -240,6 +334,7 @@ public class Main extends Application {
         dialogScene.setFill(Color.TRANSPARENT);
         dialogScene.getStylesheets().add(
                 Main.class.getResource("/cs151/view/css/application.css").toExternalForm());
+        applySettings(dialogScene);
         dialog.setScene(dialogScene);
 
         GoalStatusController controller = loader.getController();

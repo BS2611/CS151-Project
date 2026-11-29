@@ -31,13 +31,14 @@
         <graphic><FontIcon iconLiteral="far-calendar-alt"/></graphic>
     </Label>
 
-    <HBox fx:id="userChip" styleClass="user-chip" alignment="CENTER_LEFT" spacing="10.0" minWidth="-Infinity">
+    <HBox fx:id="userChip" styleClass="user-chip" alignment="CENTER_LEFT" spacing="10.0" minWidth="-Infinity"
+          onMouseClicked="#openSettings">
         <StackPane styleClass="avatar">
-            <Label text="B" styleClass="avatar-text"/>
+            <Label fx:id="avatarText" styleClass="avatar-text"/>
         </StackPane>
         <VBox spacing="0.0">
-            <Label text="User" styleClass="user-name"/>
-            <Label text="Personal Workspace" styleClass="user-sub"/>
+            <Label fx:id="userName" styleClass="user-name"/>
+            <Label fx:id="workspaceName" styleClass="user-sub"/>
         </VBox>
     </HBox>
 

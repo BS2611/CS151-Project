@@ -172,6 +172,45 @@ public final class GoalDialogs {
         Main.showOverlay(card);
     }
 
+    /**
+     * A general "are you sure?" pop-up for a destructive action (used by Settings); {@code onConfirm} runs only
+     * if the user presses the red button.
+     */
+    public static void confirmDanger(String title, String message, String confirmText, Runnable onConfirm) {
+        FontIcon icon = new FontIcon("fas-exclamation-triangle");
+        icon.getStyleClass().add("danger-icon");
+        Label badge = new Label();
+        badge.setGraphic(icon);
+        badge.getStyleClass().add("danger-badge");
+
+        Label heading = new Label(title);
+        heading.getStyleClass().add("dialog-title");
+        Label text = new Label(message);
+        text.getStyleClass().add("page-subtitle");
+        text.setWrapText(true);
+
+        Button cancel = textButton("Cancel", null, "secondary-button");
+        cancel.setOnAction(event -> Main.hideOverlay());
+        Button confirm = textButton(confirmText, null, "danger-button");
+        confirm.setOnAction(event -> {
+            Main.hideOverlay();
+            onConfirm.run();
+        });
+        HBox buttons = new HBox(10, cancel, confirm);
+        buttons.setAlignment(Pos.CENTER_RIGHT);
+
+        VBox body = new VBox(8, heading, text);
+        HBox top = new HBox(16, badge, body);
+        top.setAlignment(Pos.TOP_LEFT);
+        HBox.setHgrow(body, Priority.ALWAYS);
+
+        VBox card = new VBox(22, top, buttons);
+        card.getStyleClass().add("dialog-card");
+        card.setMaxWidth(480);
+        card.setMaxHeight(Region.USE_PREF_SIZE);
+        Main.showOverlay(card);
+    }
+
     /** "1 milestone" / "3 milestones". */
     private static String count(int number, String singular) {
         return count(number, singular, singular + "s");

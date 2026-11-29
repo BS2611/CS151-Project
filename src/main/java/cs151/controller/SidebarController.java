@@ -22,6 +22,9 @@ public class SidebarController {
     private Button goalsNav;
 
     @FXML
+    private Button settingsNav;
+
+    @FXML
     private javafx.scene.control.Label goalsBadge;
 
     private final cs151.model.GoalPlanner goalPlanner;
@@ -43,6 +46,7 @@ public class SidebarController {
             case HOME -> homeNav;
             case DASHBOARD -> dashboardNav;
             case GOALS -> goalsNav;
+            case SETTINGS -> settingsNav;
         };
         active.getStyleClass().add("nav-item-active");
 
@@ -72,6 +76,11 @@ public class SidebarController {
     @FXML
     private void openGoals() throws IOException {
         Main.showGoalListPage();
+    }
+
+    @FXML
+    private void openSettings() throws IOException {
+        Main.showSettingsPage();
     }
 
     @FXML

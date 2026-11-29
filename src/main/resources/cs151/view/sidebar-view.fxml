@@ -61,6 +61,10 @@
 
     <Region VBox.vgrow="ALWAYS"/>
 
+    <Button fx:id="settingsNav" text="Settings" onAction="#openSettings" styleClass="nav-item" contentDisplay="LEFT" graphicTextGap="12.0">
+        <graphic><FontIcon iconLiteral="fas-cog"/></graphic>
+    </Button>
+
     <HBox styleClass="db-chip" alignment="CENTER_LEFT" spacing="8.0">
         <Region styleClass="db-dot"/>
         <Label text="Local database  &#183;  Saved" styleClass="db-chip-text"/>
