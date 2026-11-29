@@ -8,7 +8,8 @@ import java.util.Objects;
  *
  * <p>Class invariants: the display name and the workspace name are never blank and never longer than
  * {@link #MAX_NAME_LENGTH}; the enum values and {@code upcomingDays} (one of {@link #UPCOMING_CHOICES}) are never
- * null or out of range.
+ * null or out of range. {@code sidebarCollapsed} is a window state that is stored with the settings but is not
+ * part of {@link #equals}, so collapsing the sidebar never counts as an unsaved change on the Settings page.
  */
 public final class AppSettings {
 
@@ -131,6 +132,8 @@ public final class AppSettings {
     private StartPage startPage = StartPage.HOME;
     private int upcomingDays = 14;
     private boolean showTodayChip = true;
+    private boolean animations = true;
+    private boolean sidebarCollapsed;
 
     /** Creates the default settings. */
     public AppSettings() {
@@ -146,6 +149,8 @@ public final class AppSettings {
         copy.startPage = startPage;
         copy.upcomingDays = upcomingDays;
         copy.showTodayChip = showTodayChip;
+        copy.animations = animations;
+        copy.sidebarCollapsed = sidebarCollapsed;
         return copy;
     }
 
@@ -231,6 +236,24 @@ public final class AppSettings {
         this.showTodayChip = showTodayChip;
     }
 
+    /** Whether pages fade in, numbers count up and confetti plays (turn off for a calm, instant interface). */
+    public boolean isAnimations() {
+        return animations;
+    }
+
+    public void setAnimations(boolean animations) {
+        this.animations = animations;
+    }
+
+    /** Whether the sidebar shows only icons. It is changed with the sidebar button, not on the Settings page. */
+    public boolean isSidebarCollapsed() {
+        return sidebarCollapsed;
+    }
+
+    public void setSidebarCollapsed(boolean sidebarCollapsed) {
+        this.sidebarCollapsed = sidebarCollapsed;
+    }
+
     /** The first letters of the display name for the avatar, for example "BJ" for "Bhav Judge" (one letter for one word). */
     public String initials() {
         String[] words = displayName.trim().split("\\s+");
@@ -252,13 +275,13 @@ public final class AppSettings {
         if (!(other instanceof AppSettings that)) {
             return false;
         }
-        return upcomingDays == that.upcomingDays && showTodayChip == that.showTodayChip
+        return upcomingDays == that.upcomingDays && showTodayChip == that.showTodayChip && animations == that.animations
                 && displayName.equals(that.displayName) && workspaceName.equals(that.workspaceName)
                 && accent == that.accent && density == that.density && startPage == that.startPage;
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(displayName, workspaceName, accent, density, startPage, upcomingDays, showTodayChip);
+        return Objects.hash(displayName, workspaceName, accent, density, startPage, upcomingDays, showTodayChip, animations);
     }
 }

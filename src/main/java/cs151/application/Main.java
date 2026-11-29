@@ -18,8 +18,13 @@ import cs151.controller.TaskListController;
 import cs151.controller.GoalStatusController;
 import javafx.application.Application;
 import javafx.fxml.FXMLLoader;
+import cs151.view.BrandLogo;
+import cs151.view.GoalDialogs;
 import cs151.view.Motion;
 import cs151.view.WinFrame;
+import javafx.scene.input.KeyCode;
+import javafx.scene.input.KeyCodeCombination;
+import javafx.scene.input.KeyCombination;
 import cs151.view.WindowChrome;
 import javafx.scene.Parent;
 import javafx.geometry.Pos;
@@ -106,7 +111,9 @@ public class Main extends Application {
         stage.setMinWidth(900);
         stage.setMinHeight(600);
         stage.setTitle("Personal Goal Planner");
+        stage.getIcons().setAll(logoIcons());
         stage.setScene(scene);
+        installShortcuts(scene);
         stage.show();
 
         // Windows: give the frameless window native snap/resize/drag; otherwise move and resize it from Java.
@@ -145,7 +152,12 @@ public class Main extends Application {
             }
         });
 
-        StackPane shell = new StackPane(pageHost, overlayLayer, toasts);
+        // a transparent layer for the confetti when a goal is completed
+        javafx.scene.layout.Pane confetti = new javafx.scene.layout.Pane();
+        confetti.setMouseTransparent(true);
+        Motion.setConfettiLayer(confetti);
+
+        StackPane shell = new StackPane(pageHost, overlayLayer, confetti, toasts);
         shell.getStyleClass().add("window-shell");
         // the page chosen in Settings (Home by default)
         switch (settings.getStartPage()) {
@@ -164,9 +176,54 @@ public class Main extends Application {
         return shell;
     }
 
+    /** The logo in every size the window icon needs (the task bar and Alt+Tab pick the best fit). */
+    private static java.util.List<javafx.scene.image.Image> logoIcons() {
+        java.util.List<javafx.scene.image.Image> icons = new java.util.ArrayList<>();
+        for (int size : BrandLogo.ICON_SIZES) {
+            icons.add(BrandLogo.image(size));
+        }
+        return icons;
+    }
+
+    /** Keyboard shortcuts of the main window (Ctrl+K for the search box is added by the top bar). */
+    private static void installShortcuts(Scene target) {
+        shortcut(target, KeyCode.N, () -> showGoalPage());
+        shortcut(target, KeyCode.DIGIT1, () -> showHomePage());
+        shortcut(target, KeyCode.DIGIT2, () -> showDashboardPage());
+        shortcut(target, KeyCode.DIGIT3, () -> showGoalListPage());
+        shortcut(target, KeyCode.COMMA, () -> showSettingsPage());
+        shortcut(target, KeyCode.SLASH, () -> GoalDialogs.showShortcuts());
+    }
+
+    @FunctionalInterface
+    private interface Action {
+        void run() throws IOException;
+    }
+
+    private static void shortcut(Scene target, KeyCode key, Action action) {
+        target.getAccelerators().put(new KeyCodeCombination(key, KeyCombination.SHORTCUT_DOWN), () -> {
+            try {
+                hideOverlay();
+                action.run();
+            } catch (IOException e) {
+                Motion.toast("Could not open the page.", true);
+            }
+        });
+    }
+
     /** The preferences the pages read (name, accent colour, density, ...). */
     public static AppSettings getSettings() {
         return settings;
+    }
+
+    /** Remembers whether the sidebar is collapsed to icons (saved at once; a failure only means it is not kept). */
+    public static void setSidebarCollapsed(boolean collapsed) {
+        settings.setSidebarCollapsed(collapsed);
+        try {
+            settingsStore.save(settings);
+        } catch (cs151.model.PersistenceException ignored) {
+            // the sidebar still changes for this session
+        }
     }
 
     /**
@@ -175,7 +232,9 @@ public class Main extends Application {
      * @throws cs151.model.PersistenceException if the file cannot be written (the preferences still apply until the app closes)
      */
     public static void updateSettings(AppSettings newSettings) {
+        boolean collapsed = settings.isSidebarCollapsed(); // changed with the sidebar button, not on the Settings page
         settings = newSettings.copy();
+        settings.setSidebarCollapsed(collapsed);
         if (scene != null) {
             applySettings(scene);
         }
@@ -214,6 +273,7 @@ public class Main extends Application {
      */
     public static void applySettings(Scene target) {
         Parent root = target.getRoot();
+        Motion.setAnimationsEnabled(settings.isAnimations());
         root.setStyle(settings.getAccent().toStyle());
         root.getStyleClass().remove("compact");
         if (settings.getDensity() == AppSettings.Density.COMPACT) {
@@ -329,6 +389,7 @@ public class Main extends Application {
         dialog.initOwner(stage);
         dialog.initModality(Modality.APPLICATION_MODAL);
         dialog.setTitle("Goal Status");
+        dialog.getIcons().setAll(logoIcons());
 
         Scene dialogScene = new Scene(root);
         dialogScene.setFill(Color.TRANSPARENT);

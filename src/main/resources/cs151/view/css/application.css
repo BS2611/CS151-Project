@@ -38,7 +38,7 @@
     -fx-alignment: center;
 }
 .brand-mark-text { -fx-text-fill: white; -fx-font-weight: bold; -fx-font-size: 16px; }
-.brand-name { -fx-font-size: 16px; -fx-font-weight: bold; -fx-text-fill: -fx-ink; }
+.brand-name { -fx-font-size: 15px; -fx-font-weight: bold; -fx-text-fill: -fx-ink; }
 .sidebar-footer { -fx-text-fill: -fx-muted; -fx-font-size: 11px; -fx-padding: 0 8 0 8; }
 
 .nav-item {
@@ -806,3 +806,30 @@
 .compact .settings-panel { -fx-padding: 14 18 14 18; -fx-spacing: 9; }
 .compact .kpi-card { -fx-padding: 12 14 12 14; }
 .compact .list-item { -fx-padding: 8 12 8 12; }
+
+/* ---------- round 11: logo, collapsible sidebar, bell, online dot, Home overview, shortcuts ---------- */
+.brand-logo { -fx-alignment: center; }
+.collapse-button { -fx-padding: 5 5 5 5; }
+.collapse-button .ikonli-font-icon { -fx-icon-size: 13; }
+.sidebar-collapsed { -fx-padding: 20 10 20 10; }
+.sidebar-collapsed .nav-item { -fx-alignment: center; -fx-padding: 11 0 11 0; }
+.sidebar-collapsed .db-chip { -fx-alignment: center; -fx-padding: 11 0 11 0; }
+.db-cloud { -fx-icon-size: 13; -fx-icon-color: #067647; }
+
+.bell-button { -fx-padding: 9 11 9 11; -fx-background-radius: 20; }
+.bell-button .ikonli-font-icon { -fx-icon-size: 16; }
+.bell-badge {
+    -fx-background-color: -ds-danger; -fx-text-fill: white; -fx-font-size: 9px; -fx-font-weight: bold;
+    -fx-background-radius: 8; -fx-padding: 1 5 1 5; -fx-min-width: 16; -fx-alignment: center;
+}
+.online-dot {
+    -fx-background-color: -ds-success; -fx-background-radius: 8; -fx-border-color: white; -fx-border-width: 2; -fx-border-radius: 8;
+    -fx-min-width: 13; -fx-min-height: 13; -fx-pref-width: 13; -fx-pref-height: 13; -fx-max-width: 13; -fx-max-height: 13;
+}
+
+.overview-card { -fx-min-height: 190; }
+.ring-track { -fx-fill: transparent; -fx-stroke: #EAECF0; -fx-stroke-width: 10; }
+.ring-arc { -fx-fill: transparent; -fx-stroke: -fx-primary; -fx-stroke-width: 10; -fx-stroke-line-cap: round; }
+.ring-value { -fx-font-size: 24px; -fx-font-weight: bold; -fx-text-fill: -ds-text; }
+
+.shortcut-row { -fx-padding: 9 4 9 4; -fx-border-color: transparent transparent -ds-border transparent; }

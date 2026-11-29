@@ -10,7 +10,7 @@
 <?import javafx.scene.layout.VBox?>
 <?import org.kordamp.ikonli.javafx.FontIcon?>
 
-<!-- Home page: greeting, a goals-at-a-glance strip and the four main actions (the Dashboard first). -->
+<!-- Home page: greeting, a goals-at-a-glance strip and the four main actions (the Dashboard first), the overall progress, the next milestone and the weekly cadence. -->
 <HBox styleClass="app-shell"
       xmlns="http://javafx.com/javafx"
       xmlns:fx="http://javafx.com/fxml"
@@ -28,7 +28,7 @@
                 <VBox spacing="6.0" HBox.hgrow="ALWAYS" minWidth="0.0">
                     <Label text="WORKSPACE / HOME" styleClass="eyebrow"/>
                     <Label text="Personal Goal Planner" styleClass="page-title"/>
-                    <Label text="Create and manage your personal goals and the milestones that lead to them." styleClass="page-subtitle" wrapText="true"/>
+                    <Label fx:id="greetingLabel" styleClass="page-subtitle" wrapText="true"/>
                 </VBox>
             </HBox>
 
@@ -87,6 +87,37 @@
                     <Button minWidth="-Infinity" fx:id="searchButton" text="Search" onAction="#openSearchPage" styleClass="secondary-button"/>
                 </VBox>
             </FlowPane>
+
+            <!-- overall progress ring and the nearest open milestone -->
+            <HBox fx:id="overviewRow" spacing="20.0" alignment="TOP_LEFT">
+                <VBox styleClass="panel, overview-card" alignment="CENTER" spacing="10.0" minWidth="230.0" prefWidth="250.0" maxWidth="250.0">
+                    <Label text="OVERALL PROGRESS" styleClass="kpi-label"/>
+                    <StackPane fx:id="ringHolder"/>
+                    <Label fx:id="ringCaption" styleClass="helper-text" wrapText="true" textAlignment="CENTER"/>
+                </VBox>
+                <VBox styleClass="panel, overview-card" spacing="8.0" HBox.hgrow="ALWAYS" minWidth="0.0">
+                    <HBox alignment="CENTER_LEFT" spacing="10.0">
+                        <Label text="NEXT UP" styleClass="kpi-label"/>
+                        <Region HBox.hgrow="ALWAYS"/>
+                        <Label fx:id="nextDue" styleClass="due-chip, due-chip-later" minWidth="-Infinity"/>
+                    </HBox>
+                    <Label fx:id="nextTitle" styleClass="section-title" wrapText="true"/>
+                    <Label fx:id="nextDetail" styleClass="page-subtitle" wrapText="true"/>
+                    <Region VBox.vgrow="ALWAYS"/>
+                    <HBox>
+                        <Button fx:id="nextOpen" text="Open milestones" onAction="#openNext" styleClass="secondary-button" minWidth="-Infinity"/>
+                    </HBox>
+                </VBox>
+            </HBox>
+
+            <HBox styleClass="cadence-banner" alignment="CENTER_LEFT" spacing="14.0">
+                <StackPane styleClass="cadence-icon"><FontIcon iconLiteral="fas-bolt"/></StackPane>
+                <VBox spacing="3.0" HBox.hgrow="ALWAYS" minWidth="0.0">
+                    <Label text="WEEKLY CADENCE" styleClass="kpi-label, cadence-eyebrow"/>
+                    <Label fx:id="cadenceTitle" styleClass="panel-title" wrapText="true"/>
+                    <Label fx:id="cadenceDetail" styleClass="helper-text" wrapText="true"/>
+                </VBox>
+            </HBox>
 
         </VBox>
         </HBox>

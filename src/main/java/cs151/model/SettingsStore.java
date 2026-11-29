@@ -74,11 +74,24 @@ public final class SettingsStore {
         } catch (NumberFormatException | ValidationException ignored) {
             // keep the default
         }
-        String chip = properties.getProperty("showTodayChip");
-        if (chip != null) {
-            settings.setShowTodayChip(Boolean.parseBoolean(chip.trim()));
-        }
+        settings.setShowTodayChip(flag(properties, "showTodayChip", settings.isShowTodayChip()));
+        settings.setAnimations(flag(properties, "animations", settings.isAnimations()));
+        settings.setSidebarCollapsed(flag(properties, "sidebarCollapsed", settings.isSidebarCollapsed()));
         return settings;
+    }
+
+    /** A yes/no value: only "true" or "false" (any case) count, anything else keeps the fallback. */
+    private static boolean flag(Properties properties, String key, boolean fallback) {
+        String value = properties.getProperty(key);
+        if (value != null) {
+            if (value.trim().equalsIgnoreCase("true")) {
+                return true;
+            }
+            if (value.trim().equalsIgnoreCase("false")) {
+                return false;
+            }
+        }
+        return fallback;
     }
 
     /**
@@ -95,6 +108,8 @@ public final class SettingsStore {
         properties.setProperty("startPage", settings.getStartPage().name());
         properties.setProperty("upcomingDays", String.valueOf(settings.getUpcomingDays()));
         properties.setProperty("showTodayChip", String.valueOf(settings.isShowTodayChip()));
+        properties.setProperty("animations", String.valueOf(settings.isAnimations()));
+        properties.setProperty("sidebarCollapsed", String.valueOf(settings.isSidebarCollapsed()));
         try {
             Path parent = file.toAbsolutePath().getParent();
             if (parent != null) {

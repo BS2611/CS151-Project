@@ -122,6 +122,9 @@ public class GoalController {
                 goalPlanner.updateGoal(editingGoal.getId(), goalName, description, category, targetDate, status, progress,
                         creationDatePicker.getValue());
                 cs151.view.Motion.toast("Goal updated successfully", false);
+                if (status == GoalStatus.COMPLETED && editingGoal.getStatus() != GoalStatus.COMPLETED) {
+                    cs151.view.Motion.confetti();
+                }
                 Main.showGoalListPage();
                 return;
             }

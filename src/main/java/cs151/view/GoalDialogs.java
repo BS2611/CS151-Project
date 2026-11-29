@@ -211,6 +211,75 @@ public final class GoalDialogs {
         Main.showOverlay(card);
     }
 
+    /** The "Keyboard shortcuts" card (Ctrl+/ or the Help item of the sidebar). */
+    public static void showShortcuts() {
+        String key = WindowChrome.isMac() ? "⌘" : "Ctrl";
+        String[][] shortcuts = {
+                {"Search goals, milestones and tasks", key + " K"},
+                {"New goal", key + " N"},
+                {"Home", key + " 1"},
+                {"Dashboard", key + " 2"},
+                {"Goals", key + " 3"},
+                {"Settings", key + " ,"},
+                {"Show this list", key + " /"},
+        };
+
+        Label title = new Label("Keyboard shortcuts");
+        title.getStyleClass().add("dialog-title");
+        Label sub = new Label("Quick ways to move around My Goal Tracker.");
+        sub.getStyleClass().add("page-subtitle");
+
+        VBox rows = new VBox(2);
+        for (String[] shortcut : shortcuts) {
+            Label action = new Label(shortcut[0]);
+            action.getStyleClass().add("cell-title");
+            Region spacer = new Region();
+            HBox.setHgrow(spacer, Priority.ALWAYS);
+            Label keys = new Label(shortcut[1]);
+            keys.getStyleClass().add("kbd-hint");
+            HBox row = new HBox(10, action, spacer, keys);
+            row.setAlignment(Pos.CENTER_LEFT);
+            row.getStyleClass().add("shortcut-row");
+            rows.getChildren().add(row);
+        }
+
+        Button close = textButton("Close", null, "primary-button");
+        close.setOnAction(event -> Main.hideOverlay());
+        HBox buttons = new HBox(close);
+        buttons.setAlignment(Pos.CENTER_RIGHT);
+
+        VBox card = new VBox(14, new VBox(4, title, sub), rows, buttons);
+        card.getStyleClass().add("dialog-card");
+        card.setMaxWidth(440);
+        card.setMaxHeight(Region.USE_PREF_SIZE);
+        Main.showOverlay(card);
+    }
+
+    /** The "About" card with the logo (user menu in the top bar). */
+    public static void showAbout() {
+        Label name = new Label("My Goal Tracker");
+        name.getStyleClass().add("dialog-title");
+        Label version = new Label("Desktop v1.0");
+        version.getStyleClass().add("brand-sub");
+        Label text = new Label("A personal goal planner: goals, milestones, tasks and progress, saved on this computer "
+                + "in a local SQLite database. Made for SJSU CS 151.");
+        text.getStyleClass().add("page-subtitle");
+        text.setWrapText(true);
+        text.setAlignment(Pos.CENTER);
+        text.setTextAlignment(javafx.scene.text.TextAlignment.CENTER);
+
+        Button close = textButton("Close", null, "primary-button");
+        close.setOnAction(event -> Main.hideOverlay());
+
+        VBox card = new VBox(12, BrandLogo.node(64), new VBox(2, name, version), text, close);
+        ((VBox) card.getChildren().get(1)).setAlignment(Pos.CENTER);
+        card.setAlignment(Pos.CENTER);
+        card.getStyleClass().add("dialog-card");
+        card.setMaxWidth(400);
+        card.setMaxHeight(Region.USE_PREF_SIZE);
+        Main.showOverlay(card);
+    }
+
     /** "1 milestone" / "3 milestones". */
     private static String count(int number, String singular) {
         return count(number, singular, singular + "s");

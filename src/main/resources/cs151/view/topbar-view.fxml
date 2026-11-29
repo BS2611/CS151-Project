@@ -31,15 +31,28 @@
         <graphic><FontIcon iconLiteral="far-calendar-alt"/></graphic>
     </Label>
 
+    <StackPane fx:id="bellWrap" alignment="TOP_RIGHT" minWidth="-Infinity">
+        <Button fx:id="bellButton" onAction="#openAlerts" styleClass="icon-button, bell-button" focusTraversable="false">
+            <graphic><FontIcon iconLiteral="far-bell"/></graphic>
+        </Button>
+        <Label fx:id="bellBadge" styleClass="bell-badge" mouseTransparent="true">
+            <StackPane.margin><Insets top="1" right="1"/></StackPane.margin>
+        </Label>
+    </StackPane>
+
     <HBox fx:id="userChip" styleClass="user-chip" alignment="CENTER_LEFT" spacing="10.0" minWidth="-Infinity"
-          onMouseClicked="#openSettings">
-        <StackPane styleClass="avatar">
-            <Label fx:id="avatarText" styleClass="avatar-text"/>
+          onMouseClicked="#openUserMenu">
+        <StackPane alignment="BOTTOM_RIGHT">
+            <StackPane styleClass="avatar">
+                <Label fx:id="avatarText" styleClass="avatar-text"/>
+            </StackPane>
+            <Region styleClass="online-dot" mouseTransparent="true"/>
         </StackPane>
         <VBox spacing="0.0">
             <Label fx:id="userName" styleClass="user-name"/>
             <Label fx:id="workspaceName" styleClass="user-sub"/>
         </VBox>
+        <FontIcon iconLiteral="fas-chevron-down" styleClass="crumb-sep"/>
     </HBox>
 
     <HBox fx:id="windowButtons" styleClass="window-buttons" alignment="CENTER" spacing="2.0" minWidth="-Infinity">

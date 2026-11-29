@@ -9,7 +9,7 @@
 <?import javafx.scene.layout.VBox?>
 <?import org.kordamp.ikonli.javafx.FontIcon?>
 
-<VBox styleClass="sidebar"
+<VBox fx:id="sidebar" styleClass="sidebar"
       minWidth="234.0"
       prefWidth="234.0"
       maxWidth="234.0"
@@ -33,16 +33,17 @@
         <padding>
             <Insets top="0" right="0" bottom="18" left="6"/>
         </padding>
-        <StackPane styleClass="brand-mark">
-            <Label text="G" styleClass="brand-mark-text"/>
-        </StackPane>
-        <VBox spacing="1.0">
+        <StackPane fx:id="brandLogo" styleClass="brand-logo" minWidth="34.0" minHeight="34.0" prefWidth="34.0" prefHeight="34.0"/>
+        <VBox fx:id="brandText" spacing="1.0" HBox.hgrow="ALWAYS" minWidth="0.0">
             <Label text="My Goal Tracker" styleClass="brand-name"/>
             <Label text="Desktop v1.0" styleClass="brand-sub"/>
         </VBox>
+        <Button fx:id="collapseButton" onAction="#toggleCollapsed" styleClass="icon-button, collapse-button" focusTraversable="false">
+            <graphic><FontIcon fx:id="collapseIcon" iconLiteral="fas-angle-double-left"/></graphic>
+        </Button>
     </HBox>
 
-    <Label text="WORKSPACE" styleClass="nav-section"/>
+    <Label fx:id="navSection" text="WORKSPACE" styleClass="nav-section"/>
 
     <Button fx:id="homeNav" text="Home" onAction="#openHome" styleClass="nav-item" contentDisplay="LEFT" graphicTextGap="12.0">
         <graphic><FontIcon iconLiteral="fas-home"/></graphic>
@@ -64,9 +65,18 @@
     <Button fx:id="settingsNav" text="Settings" onAction="#openSettings" styleClass="nav-item" contentDisplay="LEFT" graphicTextGap="12.0">
         <graphic><FontIcon iconLiteral="fas-cog"/></graphic>
     </Button>
+    <StackPane fx:id="helpRow" alignment="CENTER_RIGHT">
+        <Button fx:id="helpNav" text="Help &amp; Shortcuts" onAction="#openHelp" styleClass="nav-item" contentDisplay="LEFT" graphicTextGap="12.0">
+            <graphic><FontIcon iconLiteral="far-question-circle"/></graphic>
+        </Button>
+        <Label fx:id="helpHint" text="Ctrl /" styleClass="kbd-hint" mouseTransparent="true">
+            <StackPane.margin><Insets right="12"/></StackPane.margin>
+        </Label>
+    </StackPane>
 
-    <HBox styleClass="db-chip" alignment="CENTER_LEFT" spacing="8.0">
+    <HBox fx:id="dbChip" styleClass="db-chip" alignment="CENTER_LEFT" spacing="8.0">
         <Region styleClass="db-dot"/>
-        <Label text="Local database  &#183;  Saved" styleClass="db-chip-text"/>
+        <Label fx:id="dbText" text="Local database  &#183;  Saved" styleClass="db-chip-text" HBox.hgrow="ALWAYS" maxWidth="Infinity"/>
+        <FontIcon fx:id="dbCloud" iconLiteral="fas-cloud" styleClass="db-cloud"/>
     </HBox>
 </VBox>

@@ -264,13 +264,13 @@ public class DashboardController {
                 .filter(g -> g.getCreationDate().getYear() == today.getYear()
                         && g.getCreationDate().getMonth() == today.getMonth())
                 .count();
-        activeValue.setText(String.valueOf(summary.activeGoals()));
+        Motion.countUp(activeValue, summary.activeGoals(), "");
         activeBadge.setText("+" + createdThisMonth + " this month");
         activeSub.setText("Across " + activeCategories.size()
                 + (activeCategories.size() == 1 ? " active category" : " active categories"));
 
         // completed goals
-        completedValue.setText(String.valueOf(summary.completedGoals()));
+        Motion.countUp(completedValue, summary.completedGoals(), "");
         completedBadge.setText(Math.round(summary.completionRate()) + "% success rate");
         completedSub.setText(summary.completedGoals() + " of " + summary.totalGoals() + " goals completed");
 
@@ -281,7 +281,7 @@ public class DashboardController {
                         && !g.getTargetDate().isAfter(today.plusDays(7)))
                 .count();
         int due = milestonesDue + goalsDue;
-        dueValue.setText(String.valueOf(due));
+        Motion.countUp(dueValue, due, "");
         dueBadge.setText(due > 0 ? "Needs attention" : "All clear");
         dueBadge.getStyleClass().removeAll("kpi-badge-amber", "kpi-badge-green");
         dueBadge.getStyleClass().add(due > 0 ? "kpi-badge-amber" : "kpi-badge-green");
@@ -291,9 +291,9 @@ public class DashboardController {
         int average = (int) Math.round(allGoals.stream()
                 .mapToInt(g -> g.getStatus().chartProgress(g.getProgress())).average().orElse(0));
         long inProgress = allGoals.stream().filter(g -> g.getStatus() == GoalStatus.IN_PROGRESS).count();
-        progressValue.setText(average + "%");
+        Motion.countUp(progressValue, average, "%");
         progressBadge.setText(inProgress + " in progress");
-        overallBar.setProgress(average / 100.0);
+        Motion.growBar(overallBar, average / 100.0);
         progressSub.setText("Average over " + plural(allGoals.size(), "goal"));
     }
 
@@ -610,6 +610,9 @@ public class DashboardController {
             return;
         }
         Motion.toast(successMessage, false);
+        if (successMessage.startsWith("Goal marked")) {
+            Motion.confetti();
+        }
         refresh();
     }
 
@@ -675,13 +678,7 @@ public class DashboardController {
         int finished = goalPlanner.getTasksCompletedSince(LocalDate.now().minusDays(7));
         List<UpcomingMilestone> thisWeek = goalPlanner.getUpcomingMilestones(7);
         cadenceTitle.setText(plural(finished, "task") + " completed this week");
-        if (thisWeek.isEmpty()) {
-            cadenceDetail.setText("No open milestone is due in the next 7 days.");
-        } else {
-            UpcomingMilestone next = thisWeek.get(0);
-            cadenceDetail.setText("Next: " + next.milestone().getMilestoneName() + " (" + next.goalName() + "), "
-                    + Formats.shortDate(next.milestone().getTargetDate()) + ".");
-        }
+        cadenceDetail.setText(Formats.cadenceDetail(thisWeek.isEmpty() ? null : thisWeek.get(0)));
     }
 
     /**
