@@ -14,6 +14,11 @@ import javafx.scene.shape.Line;
 import javafx.scene.shape.Rectangle;
 import javafx.scene.shape.StrokeLineCap;
 
+import java.io.IOException;
+import java.io.InputStream;
+import java.util.ArrayList;
+import java.util.List;
+
 /**
  * The "My Goal Tracker" logo from the Figma design: an indigo rounded square with a target (a blue ring, a green
  * ring, a bright centre and four cross-hair ticks). It is drawn with shapes, so it stays sharp at every size
@@ -25,6 +30,26 @@ public final class BrandLogo {
     public static final int[] ICON_SIZES = {16, 32, 48, 64, 128, 256};
 
     private BrandLogo() {
+    }
+
+    /**
+     * The window icon in every size: the bundled {@code app-icon-N.png} files (the base of the app, sent to the
+     * operating system by {@code Stage.getIcons()}), or the logo drawn on the fly when a file is missing.
+     */
+    public static List<Image> icons() {
+        List<Image> icons = new ArrayList<>();
+        for (int size : ICON_SIZES) {
+            Image icon = null;
+            try (InputStream in = BrandLogo.class.getResourceAsStream("/cs151/view/icons/app-icon-" + size + ".png")) {
+                if (in != null) {
+                    icon = new Image(in);
+                }
+            } catch (IOException ignored) {
+                // draw it instead
+            }
+            icons.add(icon == null || icon.isError() ? image(size) : icon);
+        }
+        return icons;
     }
 
     /** The logo as a node of {@code size} x {@code size} pixels. */

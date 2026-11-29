@@ -22,6 +22,7 @@ import cs151.view.BrandLogo;
 import cs151.view.GoalDialogs;
 import cs151.view.Motion;
 import cs151.view.WinFrame;
+import cs151.view.WinIcon;
 import javafx.scene.input.KeyCode;
 import javafx.scene.input.KeyCodeCombination;
 import javafx.scene.input.KeyCombination;
@@ -86,6 +87,7 @@ public class Main extends Application {
     @Override
     public void start(Stage primaryStage) throws IOException {
         loadFonts();
+        WinIcon.setAppId("SJSU.CS151.MyGoalTracker"); // before the window exists, so the task bar uses its icon
 
         // v0.6: make sure the sample goals and milestones exist on first launch
         goalPlanner = new GoalPlanner(new SqliteDAL());
@@ -115,6 +117,7 @@ public class Main extends Application {
         stage.setScene(scene);
         installShortcuts(scene);
         stage.show();
+        WinIcon.apply(stage); // Windows: sends the logo to the task bar and Alt+Tab (JavaFX does not for this window)
 
         // Windows: give the frameless window native snap/resize/drag; otherwise move and resize it from Java.
         if (WindowChrome.isMac()) {
@@ -178,11 +181,7 @@ public class Main extends Application {
 
     /** The logo in every size the window icon needs (the task bar and Alt+Tab pick the best fit). */
     private static java.util.List<javafx.scene.image.Image> logoIcons() {
-        java.util.List<javafx.scene.image.Image> icons = new java.util.ArrayList<>();
-        for (int size : BrandLogo.ICON_SIZES) {
-            icons.add(BrandLogo.image(size));
-        }
-        return icons;
+        return BrandLogo.icons();
     }
 
     /** Keyboard shortcuts of the main window (Ctrl+K for the search box is added by the top bar). */
