@@ -23,7 +23,7 @@ import java.util.Optional;
  * <p>Insert methods set the generated id on the passed model object and also return it. Update/delete methods
  * return whether a row was affected. Each write runs in its own transaction and is rolled back on failure.
  */
-public class DataManager implements DAL {
+public class SqliteDAL implements DAL {
     /** Default runtime database location, relative to the application's working directory. */
     public static final Path DEFAULT_DB_PATH = Paths.get("data", "my-goal-tracker.db");
 
@@ -82,12 +82,12 @@ public class DataManager implements DAL {
     private final String url;
 
     /** Uses the default database file {@code data/my-goal-tracker.db}. */
-    public DataManager() {
+    public SqliteDAL() {
         this(DEFAULT_DB_PATH);
     }
 
     /** Uses the given database file, creating its directory, the file and the tables if needed. */
-    public DataManager(Path dbPath) {
+    public SqliteDAL(Path dbPath) {
         try {
             Path absolute = dbPath.toAbsolutePath();
             if (absolute.getParent() != null) {
@@ -222,7 +222,8 @@ public class DataManager implements DAL {
 
     private static Goal mapGoal(ResultSet rs) throws SQLException {
         return new Goal(rs.getLong("id"), rs.getString("name"), rs.getString("description"),
-                rs.getString("category"), date(rs, "target_date"), rs.getString("status"),
+                GoalCategory.fromLabel(rs.getString("category")), date(rs, "target_date"),
+                GoalStatus.fromLabel(rs.getString("status")),
                 rs.getInt("progress"), date(rs, "creation_date"));
     }
 
@@ -234,9 +235,9 @@ public class DataManager implements DAL {
                             + "VALUES (?, ?, ?, ?, ?, ?, ?)", Statement.RETURN_GENERATED_KEYS)) {
                 ps.setString(1, goal.getName());
                 ps.setString(2, goal.getDescription());
-                ps.setString(3, goal.getCategory());
+                ps.setString(3, goal.getCategory().label());
                 ps.setString(4, str(goal.getTargetDate()));
-                ps.setString(5, goal.getStatus());
+                ps.setString(5, goal.getStatus().label());
                 ps.setInt(6, goal.getProgress());
                 ps.setString(7, str(goal.getCreationDate()));
                 return insertAndGetId(ps);
@@ -254,9 +255,9 @@ public class DataManager implements DAL {
                             + "progress = ?, creation_date = ? WHERE id = ?")) {
                 ps.setString(1, goal.getName());
                 ps.setString(2, goal.getDescription());
-                ps.setString(3, goal.getCategory());
+                ps.setString(3, goal.getCategory().label());
                 ps.setString(4, str(goal.getTargetDate()));
-                ps.setString(5, goal.getStatus());
+                ps.setString(5, goal.getStatus().label());
                 ps.setInt(6, goal.getProgress());
                 ps.setString(7, str(goal.getCreationDate()));
                 ps.setLong(8, goal.getId());
@@ -273,27 +274,27 @@ public class DataManager implements DAL {
 
     @Override
     public Optional<Goal> findGoalById(long goalId) {
-        return queryOne("SELECT * FROM goals WHERE id = ?", goalId, DataManager::mapGoal);
+        return queryOne("SELECT * FROM goals WHERE id = ?", goalId, SqliteDAL::mapGoal);
     }
 
     /** Exact (case-sensitive) match on the trimmed name. */
     @Override
     public Optional<Goal> findGoalByName(String name) {
         List<Goal> found = queryList("SELECT * FROM goals WHERE name = ?", name == null ? "" : name.trim(),
-                DataManager::mapGoal);
+                SqliteDAL::mapGoal);
         return found.isEmpty() ? Optional.empty() : Optional.of(found.get(0));
     }
 
     @Override
     public List<Goal> getAllGoals() {
-        return queryList("SELECT * FROM goals ORDER BY target_date, name", null, DataManager::mapGoal);
+        return queryList("SELECT * FROM goals ORDER BY target_date, name", null, SqliteDAL::mapGoal);
     }
 
     // ------------------------------------------------------------------ milestones
 
     private static Milestone mapMilestone(ResultSet rs) throws SQLException {
         return new Milestone(rs.getLong("id"), rs.getLong("goal_id"), rs.getString("name"),
-                date(rs, "target_date"), rs.getString("status"));
+                date(rs, "target_date"), MilestoneStatus.fromLabel(rs.getString("status")));
     }
 
     @Override
@@ -305,7 +306,7 @@ public class DataManager implements DAL {
                 ps.setLong(1, m.getGoalId());
                 ps.setString(2, m.getMilestoneName());
                 ps.setString(3, str(m.getTargetDate()));
-                ps.setString(4, m.getStatus());
+                ps.setString(4, m.getStatus().label());
                 return insertAndGetId(ps);
             }
         });
@@ -320,7 +321,7 @@ public class DataManager implements DAL {
                     "UPDATE milestones SET name = ?, target_date = ?, status = ? WHERE id = ?")) {
                 ps.setString(1, m.getMilestoneName());
                 ps.setString(2, str(m.getTargetDate()));
-                ps.setString(3, m.getStatus());
+                ps.setString(3, m.getStatus().label());
                 ps.setLong(4, m.getId());
                 return ps.executeUpdate() > 0;
             }
@@ -335,20 +336,21 @@ public class DataManager implements DAL {
 
     @Override
     public Optional<Milestone> findMilestoneById(long milestoneId) {
-        return queryOne("SELECT * FROM milestones WHERE id = ?", milestoneId, DataManager::mapMilestone);
+        return queryOne("SELECT * FROM milestones WHERE id = ?", milestoneId, SqliteDAL::mapMilestone);
     }
 
     @Override
     public List<Milestone> getMilestonesForGoal(long goalId) {
         return queryList("SELECT * FROM milestones WHERE goal_id = ? ORDER BY target_date, name", goalId,
-                DataManager::mapMilestone);
+                SqliteDAL::mapMilestone);
     }
 
     // ------------------------------------------------------------------ tasks
 
     private static Task mapTask(ResultSet rs) throws SQLException {
         return new Task(rs.getLong("id"), rs.getLong("milestone_id"), rs.getString("description"),
-                date(rs, "due_date"), rs.getString("priority"), rs.getString("status"),
+                date(rs, "due_date"), TaskPriority.fromLabel(rs.getString("priority")),
+                TaskStatus.fromLabel(rs.getString("status")),
                 date(rs, "completion_date"));
     }
 
@@ -361,8 +363,8 @@ public class DataManager implements DAL {
                 ps.setLong(1, t.getMilestoneId());
                 ps.setString(2, t.getDescription());
                 ps.setString(3, str(t.getDueDate()));
-                ps.setString(4, t.getPriority());
-                ps.setString(5, t.getStatus());
+                ps.setString(4, t.getPriority().label());
+                ps.setString(5, t.getStatus().label());
                 ps.setString(6, str(t.getCompletionDate()));
                 return insertAndGetId(ps);
             }
@@ -379,8 +381,8 @@ public class DataManager implements DAL {
                             + "completion_date = ? WHERE id = ?")) {
                 ps.setString(1, t.getDescription());
                 ps.setString(2, str(t.getDueDate()));
-                ps.setString(3, t.getPriority());
-                ps.setString(4, t.getStatus());
+                ps.setString(3, t.getPriority().label());
+                ps.setString(4, t.getStatus().label());
                 ps.setString(5, str(t.getCompletionDate()));
                 ps.setLong(6, t.getId());
                 return ps.executeUpdate() > 0;
@@ -396,13 +398,13 @@ public class DataManager implements DAL {
 
     @Override
     public Optional<Task> findTaskById(long taskId) {
-        return queryOne("SELECT * FROM tasks WHERE id = ?", taskId, DataManager::mapTask);
+        return queryOne("SELECT * FROM tasks WHERE id = ?", taskId, SqliteDAL::mapTask);
     }
 
     @Override
     public List<Task> getTasksForMilestone(long milestoneId) {
         return queryList("SELECT * FROM tasks WHERE milestone_id = ? ORDER BY due_date, description", milestoneId,
-                DataManager::mapTask);
+                SqliteDAL::mapTask);
     }
 
     // ------------------------------------------------------------------ progress entries
@@ -447,13 +449,13 @@ public class DataManager implements DAL {
 
     @Override
     public Optional<ProgressEntry> findProgressEntryById(long entryId) {
-        return queryOne("SELECT * FROM progress_entries WHERE id = ?", entryId, DataManager::mapProgress);
+        return queryOne("SELECT * FROM progress_entries WHERE id = ?", entryId, SqliteDAL::mapProgress);
     }
 
     @Override
     public List<ProgressEntry> getProgressEntriesForTask(long taskId) {
         return queryList("SELECT * FROM progress_entries WHERE task_id = ? ORDER BY entry_date, id", taskId,
-                DataManager::mapProgress);
+                SqliteDAL::mapProgress);
     }
 
     // ------------------------------------------------------------------ search
@@ -495,20 +497,20 @@ public class DataManager implements DAL {
     public List<Goal> searchGoals(String query) {
         return searchTable("goals", new String[]{"name", "description", "category", "status", "target_date",
                         "creation_date", "CAST(progress AS TEXT)"},
-                "target_date, name", query, DataManager::mapGoal);
+                "target_date, name", query, SqliteDAL::mapGoal);
     }
 
     /** Milestones whose name, target date or status contains the text (case-insensitive). */
     @Override
     public List<Milestone> searchMilestones(String query) {
         return searchTable("milestones", new String[]{"name", "target_date", "status"}, "target_date, name", query,
-                DataManager::mapMilestone);
+                SqliteDAL::mapMilestone);
     }
 
     /** Tasks whose description, due date, priority or status contains the text (case-insensitive). */
     @Override
     public List<Task> searchTasks(String query) {
         return searchTable("tasks", new String[]{"description", "due_date", "priority", "status"}, "due_date, description",
-                query, DataManager::mapTask);
+                query, SqliteDAL::mapTask);
     }
 }

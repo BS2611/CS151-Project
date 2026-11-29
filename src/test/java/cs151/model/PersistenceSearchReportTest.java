@@ -17,7 +17,7 @@ class PersistenceSearchReportTest extends BackendTestBase {
         Task t = newTask(m, "T");
         planner.addProgressEntry(t.getId(), "note");
 
-        GoalPlanner reloaded = new GoalPlanner(new DataManager(dbPath));
+        GoalPlanner reloaded = new GoalPlanner(new SqliteDAL(dbPath));
         assertEquals("Persistent", reloaded.getGoal(g.getId()).getName());
         assertEquals(1, reloaded.getMilestonesForGoal(g.getId()).size());
         assertEquals(1, reloaded.getTasksForMilestone(m.getId()).size());
@@ -35,11 +35,11 @@ class PersistenceSearchReportTest extends BackendTestBase {
 
         planner.deleteGoal(g.getId());
 
-        assertTrue(dataManager.findGoalById(g.getId()).isEmpty());
-        assertTrue(dataManager.findMilestoneById(m.getId()).isEmpty());
-        assertTrue(dataManager.findTaskById(t.getId()).isEmpty());
-        assertTrue(dataManager.findProgressEntryById(entryId).isEmpty());
-        assertTrue(dataManager.findMilestoneById(otherM.getId()).isPresent());
+        assertTrue(sqliteDal.findGoalById(g.getId()).isEmpty());
+        assertTrue(sqliteDal.findMilestoneById(m.getId()).isEmpty());
+        assertTrue(sqliteDal.findTaskById(t.getId()).isEmpty());
+        assertTrue(sqliteDal.findProgressEntryById(entryId).isEmpty());
+        assertTrue(sqliteDal.findMilestoneById(otherM.getId()).isPresent());
     }
 
     @Test
@@ -49,26 +49,27 @@ class PersistenceSearchReportTest extends BackendTestBase {
         long entryId = planner.addProgressEntry(t.getId(), "n").getId();
 
         planner.deleteTask(t.getId());
-        assertTrue(dataManager.findProgressEntryById(entryId).isEmpty());
+        assertTrue(sqliteDal.findProgressEntryById(entryId).isEmpty());
 
         Task t2 = newTask(m, "T2");
         planner.deleteMilestone(m.getId());
-        assertTrue(dataManager.findTaskById(t2.getId()).isEmpty());
+        assertTrue(sqliteDal.findTaskById(t2.getId()).isEmpty());
     }
 
     @Test
-    void databaseRejectsInvalidRowsEvenIfServiceIsBypassed() {
-        Goal bad = new Goal("Bad", "", "Other", today, "Completed", 50);
-        assertThrows(RuntimeException.class, () -> dataManager.insertGoal(bad));
-        Milestone orphan = new Milestone(777, "M", today, "Not Started");
-        assertThrows(RuntimeException.class, () -> dataManager.insertMilestone(orphan));
+    void invalidObjectsCannotBeCreatedAndOrphansAreRejectedByTheDatabase() {
+        // class invariant: a Completed goal must have 100% progress, so such a Goal cannot even be built
+        assertThrows(ValidationException.class,
+                () -> new Goal("Bad", "", GoalCategory.OTHER, today, GoalStatus.COMPLETED, 50));
+        Milestone orphan = new Milestone(777, "M", today, MilestoneStatus.NOT_STARTED);
+        assertThrows(RuntimeException.class, () -> sqliteDal.insertMilestone(orphan));
     }
 
     @Test
     void searchIsCaseInsensitiveAcrossGoalsMilestonesAndTasks() {
-        Goal g = planner.createGoal("Learn Guitar", "Play songs", "Personal", today.plusDays(30));
+        Goal g = planner.createGoal("Learn Guitar", "Play songs", GoalCategory.PERSONAL, today.plusDays(30));
         Milestone m = planner.createMilestone(g.getId(), "Chords GUITAR basics", today.plusDays(5), null);
-        planner.createTask(m.getId(), "practice guitar daily", today.plusDays(2), "High", null);
+        planner.createTask(m.getId(), "practice guitar daily", today.plusDays(2), TaskPriority.HIGH, null);
         newGoal("Unrelated");
 
         SearchResults r = planner.search("gUiTaR");
@@ -88,10 +89,10 @@ class PersistenceSearchReportTest extends BackendTestBase {
 
     @Test
     void reportsGiveCorrectTotalsAndSummaries() {
-        Goal a = planner.createGoal("A", "", "Academic", today.plusDays(30), "In Progress", 50);
-        Goal b = planner.createGoal("B", "", "Academic", today.plusDays(30), "Not Started", 10);
-        Goal c = planner.createGoal("C", "", "Health", today.plusDays(30), "Completed", 100);
-        planner.createGoal("D", "", "Career", today.plusDays(30), "Abandoned", 0);
+        Goal a = planner.createGoal("A", "", GoalCategory.ACADEMIC, today.plusDays(30), GoalStatus.IN_PROGRESS, 50);
+        Goal b = planner.createGoal("B", "", GoalCategory.ACADEMIC, today.plusDays(30), GoalStatus.NOT_STARTED, 10);
+        Goal c = planner.createGoal("C", "", GoalCategory.HEALTH, today.plusDays(30), GoalStatus.COMPLETED, 100);
+        planner.createGoal("D", "", GoalCategory.CAREER, today.plusDays(30), GoalStatus.ABANDONED, 0);
 
         Milestone ma = newMilestone(a, "MA");
         newMilestone(a, "MA2");
@@ -106,22 +107,22 @@ class PersistenceSearchReportTest extends BackendTestBase {
         GoalOverviewRow rowA = overview.stream().filter(r -> r.name().equals("A")).findFirst().orElseThrow();
         assertEquals(2, rowA.milestoneCount());
         assertEquals(2, rowA.taskCount());
-        assertEquals("Academic", rowA.category());
+        assertEquals(GoalCategory.ACADEMIC.label(), rowA.category());
         assertEquals(50, rowA.progress());
 
         Map<String, Integer> status = reports.statusSummary();
-        assertEquals(1, status.get("Not Started"));
-        assertEquals(1, status.get("In Progress"));
-        assertEquals(0, status.get("On Hold"));
-        assertEquals(1, status.get("Completed"));
-        assertEquals(1, status.get("Abandoned"));
+        assertEquals(1, status.get(GoalStatus.NOT_STARTED.label()));
+        assertEquals(1, status.get(GoalStatus.IN_PROGRESS.label()));
+        assertEquals(0, status.get(GoalStatus.ON_HOLD.label()));
+        assertEquals(1, status.get(GoalStatus.COMPLETED.label()));
+        assertEquals(1, status.get(GoalStatus.ABANDONED.label()));
 
         List<CategorySummaryRow> cats = reports.categorySummary();
         assertEquals(6, cats.size());
-        CategorySummaryRow academic = cats.stream().filter(r -> r.category().equals("Academic")).findFirst().orElseThrow();
+        CategorySummaryRow academic = cats.stream().filter(r -> r.category().equals(GoalCategory.ACADEMIC.label())).findFirst().orElseThrow();
         assertEquals(2, academic.goalCount());
         assertEquals(30.0, academic.averageProgress(), 0.0001);
-        assertEquals(0.0, cats.stream().filter(r -> r.category().equals("Financial")).findFirst().orElseThrow()
+        assertEquals(0.0, cats.stream().filter(r -> r.category().equals(GoalCategory.FINANCIAL.label())).findFirst().orElseThrow()
                 .averageProgress(), 0.0001);
 
         OverallSummary summary = reports.overallSummary();
@@ -152,25 +153,26 @@ class PersistenceSearchReportTest extends BackendTestBase {
         Task open = planner.createTask(m.getId(), "open", today.plusDays(5), null, null);
         Task done = planner.createTask(m.getId(), "done", today.plusDays(5), null, null);
         planner.markTaskCompleted(done.getId());
-        Task cancelled = planner.createTask(m.getId(), "cancelled", today.plusDays(5), null, "Cancelled");
+        Task cancelled = planner.createTask(m.getId(), "cancelled", today.plusDays(5), null, TaskStatus.CANCELLED);
         Task future = planner.createTask(m.getId(), "future", today.plusDays(6), null, null);
 
         // Nothing is overdue today.
         OverdueItems none = reports.overdueItems();
         assertTrue(none.goals().isEmpty() && none.milestones().isEmpty() && none.tasks().isEmpty());
 
-        // Move the clock-relevant dates into the past by writing directly through DataManager.
+        // Move the clock-relevant dates into the past by writing directly through SqliteDAL.
         LocalDate past = today.minusDays(3);
-        Goal gPast = dataManager.findGoalById(g.getId()).orElseThrow();
-        gPast.setTargetDate(past);
-        dataManager.updateGoal(gPast);
-        Milestone mPast = dataManager.findMilestoneById(m.getId()).orElseThrow();
-        mPast.setTargetDate(past);
-        dataManager.updateMilestone(mPast);
+        Goal gPast = sqliteDal.findGoalById(g.getId()).orElseThrow();
+        gPast.update(gPast.getName(), gPast.getDescription(), gPast.getCategory(), past, gPast.getStatus(),
+                gPast.getProgress());
+        sqliteDal.updateGoal(gPast);
+        Milestone mPast = sqliteDal.findMilestoneById(m.getId()).orElseThrow();
+        mPast.update(mPast.getMilestoneName(), past, mPast.getStatus());
+        sqliteDal.updateMilestone(mPast);
         for (Task t : List.of(open, done, cancelled)) {
-            Task loaded = dataManager.findTaskById(t.getId()).orElseThrow();
-            loaded.setDueDate(past);
-            dataManager.updateTask(loaded);
+            Task loaded = sqliteDal.findTaskById(t.getId()).orElseThrow();
+            loaded.update(loaded.getDescription(), past, loaded.getPriority(), loaded.getStatus());
+            sqliteDal.updateTask(loaded);
         }
 
         OverdueItems overdue = reports.overdueItems();
