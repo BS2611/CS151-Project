@@ -7,6 +7,11 @@
 2. Sujata Giri: Task 2, the Goal Status: the Goal Status window with a PieChart that shows the Completed and Remaining parts of a goal, the goal progress that depends on the goal status, and the PieChart progress calculation.
 3. Keerat Kaur: Task 3, data and submission: 5 meaningful goals (one for each status) with exactly 3 milestones per goal, task progress data entry validation, tests, README update, clean project code, and the final ZIP for submission.
 
+# Technical-Spec Final
+1. Sujata Giri: Complete application UML class diagram and documentation.
+2. Bhavpreet Singh: Polymorphism class diagram and class design pattern diagram.
+3. Keerat Kaur: Sequence diagram, data model diagram, README update, document cleanup and final submission.
+4. 
 # Version 0.9
 1. Keerat Kaur: Created the Search page UI (global search bar and results TableView) with the Search button on the Home page, and seeded the 3 Goals with 3 Milestones each.
 2. Sujata Giri: Implemented the global search across Goals, Milestones and Tasks (a Goal appears once even when several of its items match), wrote its first tests, and seeded the Tasks and Progress entries.
