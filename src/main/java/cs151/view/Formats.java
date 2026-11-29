@@ -29,6 +29,20 @@ public final class Formats {
         return greeting() + ", " + firstName;
     }
 
+    /** "1 task" or "3 tasks". */
+    public static String plural(long count, String noun) {
+        return count + " " + noun + (count == 1 ? "" : "s");
+    }
+
+    /** The second line of the weekly cadence banner: the next milestone, or a note that none is due. */
+    public static String cadenceDetail(cs151.model.UpcomingMilestone next) {
+        if (next == null) {
+            return "No open milestone is due in the next 7 days.";
+        }
+        return "Next: " + next.milestone().getMilestoneName() + " (" + next.goalName() + "), "
+                + shortDate(next.milestone().getTargetDate()) + ".";
+    }
+
     /** For example "Dec 15, 2025". */
     public static String date(LocalDate date) {
         return date == null ? "" : date.format(DATE);

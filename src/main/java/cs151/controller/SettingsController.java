@@ -61,6 +61,8 @@ public class SettingsController {
     @FXML private HBox densityBox;
     @FXML private HBox startBox;
     @FXML private HBox todayBox;
+    @FXML private HBox animationsBox;
+    @FXML private javafx.scene.layout.StackPane aboutLogo;
     @FXML private HBox upcomingBox;
     @FXML private Label databasePath;
     @FXML private Label settingsPath;
@@ -90,7 +92,9 @@ public class SettingsController {
                 draft::getStartPage, draft::setStartPage));
         upcomingBox.getChildren().add(segmented(List.of(7, 14, 30), days -> days + " days",
                 draft::getUpcomingDays, draft::setUpcomingDays));
-        buildTodaySwitch();
+        buildSwitch(todayBox, draft::isShowTodayChip, draft::setShowTodayChip);
+        buildSwitch(animationsBox, draft::isAnimations, draft::setAnimations);
+        aboutLogo.getChildren().add(cs151.view.BrandLogo.node(30));
 
         databasePath.setText(SqliteDAL.DEFAULT_DB_PATH.toAbsolutePath().toString());
         settingsPath.setText(Main.getSettingsFile().toString());
@@ -188,8 +192,8 @@ public class SettingsController {
         });
     }
 
-    /** An on/off switch for "show today's date". */
-    private void buildTodaySwitch() {
+    /** An on/off switch that edits one yes/no value of the draft. */
+    private void buildSwitch(HBox holder, Supplier<Boolean> current, Consumer<Boolean> setter) {
         ToggleButton toggle = new ToggleButton();
         toggle.getStyleClass().add("switch");
         Circle thumb = new Circle(8);
@@ -201,14 +205,14 @@ public class SettingsController {
             toggle.setTooltip(new Tooltip(toggle.isSelected() ? "On" : "Off"));
         };
         toggle.selectedProperty().addListener((observable, old, on) -> {
-            draft.setShowTodayChip(on);
+            setter.accept(on);
             look.run();
             refresh();
         });
-        syncers.add(() -> toggle.setSelected(draft.isShowTodayChip()));
-        toggle.setSelected(draft.isShowTodayChip());
+        syncers.add(() -> toggle.setSelected(current.get()));
+        toggle.setSelected(current.get());
         look.run();
-        todayBox.getChildren().setAll(toggle);
+        holder.getChildren().setAll(toggle);
     }
 
     // ------------------------------------------------------------------ reacting to changes
@@ -277,7 +281,16 @@ public class SettingsController {
 
     @FXML
     private void restoreDefaults() {
-        draft = new AppSettings();
+        // the controls are bound to this very draft object, so its values are replaced instead of the object
+        AppSettings defaults = new AppSettings();
+        draft.setDisplayName(defaults.getDisplayName());
+        draft.setWorkspaceName(defaults.getWorkspaceName());
+        draft.setAccent(defaults.getAccent());
+        draft.setDensity(defaults.getDensity());
+        draft.setStartPage(defaults.getStartPage());
+        draft.setUpcomingDays(defaults.getUpcomingDays());
+        draft.setShowTodayChip(defaults.isShowTodayChip());
+        draft.setAnimations(defaults.isAnimations());
         nameField.setText(draft.getDisplayName());
         workspaceField.setText(draft.getWorkspaceName());
         syncers.forEach(Runnable::run);

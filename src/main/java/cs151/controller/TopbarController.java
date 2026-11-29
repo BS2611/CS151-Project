@@ -6,12 +6,19 @@ import cs151.model.GoalPlanner;
 import cs151.model.Milestone;
 import cs151.model.SearchResults;
 import cs151.model.Task;
+import cs151.model.OverdueItems;
 import cs151.view.Debounce;
+import cs151.view.GoalDialogs;
 import cs151.view.Motion;
 import javafx.fxml.FXML;
 import javafx.geometry.Point2D;
 import javafx.geometry.Pos;
+import javafx.geometry.Side;
+import javafx.scene.control.ContextMenu;
 import javafx.scene.control.ListCell;
+import javafx.scene.control.MenuItem;
+import javafx.scene.control.SeparatorMenuItem;
+import javafx.scene.control.Tooltip;
 import javafx.scene.control.OverrunStyle;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.VBox;
@@ -89,6 +96,15 @@ public class TopbarController {
     private Label workspaceName;
 
     @FXML
+    private Button bellButton;
+
+    @FXML
+    private Label bellBadge;
+
+    @FXML
+    private javafx.scene.layout.StackPane bellWrap;
+
+    @FXML
     private HBox windowButtons;
 
     @FXML
@@ -126,6 +142,7 @@ public class TopbarController {
         userName.setText(settings.getDisplayName());
         workspaceName.setText(settings.getWorkspaceName());
         userChip.setCursor(javafx.scene.Cursor.HAND);
+        showAlertCount();
         topbar.widthProperty().addListener((observable, old, width) -> {
             boolean wide = width.doubleValue() >= 900 && settings.isShowTodayChip();
             todayChip.setVisible(wide);
@@ -154,7 +171,7 @@ public class TopbarController {
 
         // Windows: tell the native frame where the draggable area and the maximise button are (snap layouts).
         // (registered even if the hook is not installed yet: the first page is built before the window exists)
-        WinFrame.setLayoutNodes(topbar, maximizeButton, List.of(searchField, userChip, minimizeButton, closeButton));
+        WinFrame.setLayoutNodes(topbar, maximizeButton, List.of(searchField, bellButton, userChip, minimizeButton, closeButton));
         WinFrame.setStateListener(this::updateMaxIcon);
         Platform.runLater(this::updateMaxIcon);
     }
@@ -306,10 +323,49 @@ public class TopbarController {
         Main.showSearchPage(searchField.getText());
     }
 
-    /** Clicking the user chip opens the Settings page. */
+    /** The bell: the number of things that are overdue (goals, milestones and tasks); hidden when there are none. */
+    private void showAlertCount() {
+        OverdueItems overdue = goalPlanner.getOverdueItems();
+        int count = overdue.goals().size() + overdue.milestones().size() + overdue.tasks().size();
+        bellBadge.setText(count > 99 ? "99+" : String.valueOf(count));
+        bellBadge.setVisible(count > 0);
+        bellBadge.setManaged(count > 0);
+        Tooltip tip = new Tooltip(count == 0 ? "Nothing is overdue" : count + (count == 1 ? " item is overdue" : " items are overdue"));
+        bellButton.setTooltip(tip);
+    }
+
+    /** Clicking the bell opens the Dashboard, where the overdue items are listed. */
     @FXML
-    private void openSettings() throws IOException {
-        Main.showSettingsPage();
+    private void openAlerts() throws IOException {
+        Main.showDashboardPage();
+    }
+
+    /** Clicking the user chip opens a small menu (Settings, backup, shortcuts, About). */
+    @FXML
+    private void openUserMenu() {
+        ContextMenu menu = new ContextMenu();
+        menu.getStyleClass().add("actions-menu");
+        menu.getItems().addAll(
+                menuItem("Settings", "fas-cog", () -> Main.showSettingsPage()),
+                menuItem("Backup and restore", "fas-save", () -> Main.showSettingsPage()),
+                new SeparatorMenuItem(),
+                menuItem("Keyboard shortcuts", "far-keyboard", () -> GoalDialogs.showShortcuts()),
+                menuItem("About My Goal Tracker", "fas-info-circle", () -> GoalDialogs.showAbout()));
+        menu.show(userChip, Side.BOTTOM, 0, 6);
+    }
+
+    private static MenuItem menuItem(String text, String icon, Navigation action) {
+        FontIcon graphic = new FontIcon(icon);
+        graphic.getStyleClass().add("menu-icon");
+        MenuItem item = new MenuItem(text, graphic);
+        item.setOnAction(event -> {
+            try {
+                action.go();
+            } catch (IOException e) {
+                Motion.toast("Could not open the page.", true);
+            }
+        });
+        return item;
     }
 
     @FXML

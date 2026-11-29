@@ -89,6 +89,14 @@
                         </VBox>
                         <HBox fx:id="densityBox" alignment="CENTER_RIGHT" minWidth="-Infinity"/>
                     </HBox>
+                    <Pane styleClass="divider"/>
+                    <HBox styleClass="setting-row" alignment="CENTER_LEFT" spacing="16.0">
+                        <VBox spacing="2.0" HBox.hgrow="ALWAYS" minWidth="0.0">
+                            <Label text="Animations" styleClass="field-label"/>
+                            <Label text="Pages fade in, numbers count up and confetti falls when a goal is completed. Turn off for a calm interface." styleClass="helper-text" wrapText="true"/>
+                        </VBox>
+                        <HBox fx:id="animationsBox" alignment="CENTER_RIGHT" minWidth="-Infinity"/>
+                    </HBox>
                 </VBox>
 
                 <!-- general -->
@@ -192,6 +200,7 @@
                     </HBox>
                     <HBox styleClass="setting-row" alignment="CENTER_LEFT" spacing="16.0">
                         <Label text="Version" styleClass="field-label" minWidth="140.0"/>
+                        <StackPane fx:id="aboutLogo" minWidth="30.0" minHeight="30.0" prefWidth="30.0" prefHeight="30.0" maxWidth="30.0" maxHeight="30.0"/>
                         <Label text="My Goal Tracker Desktop 1.0" styleClass="setting-value" HBox.hgrow="ALWAYS" maxWidth="Infinity"/>
                     </HBox>
                     <Pane styleClass="divider"/>

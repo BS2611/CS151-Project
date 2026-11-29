@@ -25,6 +25,45 @@ class AppSettingsTest {
         assertEquals(AppSettings.StartPage.HOME, settings.getStartPage());
         assertEquals(14, settings.getUpcomingDays());
         assertTrue(settings.isShowTodayChip());
+        assertTrue(settings.isAnimations());
+        assertFalse(settings.isSidebarCollapsed());
+    }
+
+    @Test
+    void animationsAndTheSidebarStateAreStoredAndCopied() {
+        AppSettings settings = new AppSettings();
+        settings.setAnimations(false);
+        settings.setSidebarCollapsed(true);
+
+        AppSettings copy = settings.copy();
+        assertFalse(copy.isAnimations());
+        assertTrue(copy.isSidebarCollapsed());
+
+        SettingsStore store = new SettingsStore(folder.resolve("settings.properties"));
+        store.save(settings);
+        AppSettings loaded = store.load();
+        assertFalse(loaded.isAnimations());
+        assertTrue(loaded.isSidebarCollapsed());
+    }
+
+    @Test
+    void collapsingTheSidebarIsNotAnUnsavedChangeButTheAnimationsSettingIs() {
+        AppSettings saved = new AppSettings();
+        AppSettings draft = saved.copy();
+        draft.setSidebarCollapsed(true);
+        assertEquals(saved, draft);
+
+        draft.setAnimations(false);
+        assertNotEquals(saved, draft);
+    }
+
+    @Test
+    void anInvalidAnimationsValueKeepsTheDefault() throws IOException {
+        Path file = folder.resolve("settings.properties");
+        Files.writeString(file, "animations=banana\nsidebarCollapsed=maybe\n");
+        AppSettings loaded = new SettingsStore(file).load();
+        assertTrue(loaded.isAnimations());       // not "true" or "false": the default stays
+        assertFalse(loaded.isSidebarCollapsed());
     }
 
     @Test
