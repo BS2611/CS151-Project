@@ -102,6 +102,49 @@ public class ReportGenerator {
         return new OverdueItems(goals, milestones, tasks);
     }
 
+    /**
+     * Milestones that are due from today up to and including today + {@code days} and that are not finished
+     * (Completed or Skipped), earliest first. Used by the Dashboard "Upcoming milestones" panel.
+     *
+     * @precondition days is 0 or more
+     */
+    public List<UpcomingMilestone> upcomingMilestones(int days) {
+        LocalDate today = LocalDate.now();
+        LocalDate last = today.plusDays(days);
+        List<UpcomingMilestone> result = new ArrayList<>();
+        for (Goal g : dal.getAllGoals()) {
+            for (Milestone m : dal.getMilestonesForGoal(g.getId())) {
+                boolean open = m.getStatus() != MilestoneStatus.COMPLETED && m.getStatus() != MilestoneStatus.SKIPPED;
+                if (open && !m.getTargetDate().isBefore(today) && !m.getTargetDate().isAfter(last)) {
+                    result.add(new UpcomingMilestone(m, g.getName(), g.getCategory().label()));
+                }
+            }
+        }
+        result.sort(java.util.Comparator.comparing((UpcomingMilestone u) -> u.milestone().getTargetDate())
+                .thenComparing(u -> u.milestone().getMilestoneName()));
+        return result;
+    }
+
+    /**
+     * Number of tasks that were completed on or after the given date (used by the Dashboard "weekly cadence" banner).
+     *
+     * @precondition since is not null
+     */
+    public int tasksCompletedSince(LocalDate since) {
+        int count = 0;
+        for (Goal g : dal.getAllGoals()) {
+            for (Milestone m : dal.getMilestonesForGoal(g.getId())) {
+                for (Task t : dal.getTasksForMilestone(m.getId())) {
+                    if (t.getStatus() == TaskStatus.COMPLETED && t.getCompletionDate() != null
+                            && !t.getCompletionDate().isBefore(since)) {
+                        count++;
+                    }
+                }
+            }
+        }
+        return count;
+    }
+
     /** Report 7: totals, active goals (not Completed/Abandoned), completion rate (%) and total tasks. */
     public OverallSummary overallSummary() {
         List<Goal> goals = dal.getAllGoals();

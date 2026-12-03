@@ -7,21 +7,21 @@ import java.util.List;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
-/** v0.6: seed data (3 goals x 3 milestones) and saving a task under its milestone. */
+/** v0.6: seed data (5 goals x 3 milestones) and saving a task under its milestone. */
 class SeedAndTaskSaveTest extends BackendTestBase {
 
     @Test
-    void seedCreatesThreeGoalsWithThreeMilestonesEach() {
+    void seedCreatesFiveGoalsWithThreeMilestonesEach() {
         SeedData.seedIfEmpty(planner);
 
         List<Goal> goals = planner.getAllGoals();
-        assertEquals(3, goals.size());
+        assertEquals(5, goals.size());
         for (Goal g : goals) {
             assertEquals(3, planner.getMilestonesForGoal(g.getId()).size());
         }
     }
 
-    /** v0.7: every one of the nine seeded milestones has exactly two tasks. */
+    /** v0.7: every one of the fifteen seeded milestones has exactly two tasks. */
     @Test
     void seedCreatesTwoTasksForEachMilestone() {
         SeedData.seedIfEmpty(planner);
@@ -37,8 +37,8 @@ class SeedAndTaskSaveTest extends BackendTestBase {
             }
         }
 
-        assertEquals(9, milestoneCount);
-        assertEquals(18, taskCount);
+        assertEquals(15, milestoneCount);
+        assertEquals(30, taskCount);
     }
 
     @Test
@@ -46,7 +46,7 @@ class SeedAndTaskSaveTest extends BackendTestBase {
         SeedData.seedIfEmpty(planner);
         SeedData.seedIfEmpty(planner);
 
-        assertEquals(3, planner.getAllGoals().size());
+        assertEquals(5, planner.getAllGoals().size());
     }
 
     @Test

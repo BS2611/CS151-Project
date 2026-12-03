@@ -22,16 +22,37 @@
         <FontIcon iconLiteral="fas-search" styleClass="field-icon" mouseTransparent="true" StackPane.alignment="CENTER_LEFT">
             <StackPane.margin><Insets left="14"/></StackPane.margin>
         </FontIcon>
+        <Label fx:id="kbdHint" text="Ctrl K" styleClass="kbd-hint" mouseTransparent="true" StackPane.alignment="CENTER_RIGHT">
+            <StackPane.margin><Insets right="10"/></StackPane.margin>
+        </Label>
     </StackPane>
 
-    <HBox fx:id="userChip" styleClass="user-chip" alignment="CENTER_LEFT" spacing="10.0" minWidth="-Infinity">
-        <StackPane styleClass="avatar">
-            <Label text="B" styleClass="avatar-text"/>
+    <Label fx:id="todayChip" styleClass="date-chip, today-chip" minWidth="-Infinity" contentDisplay="LEFT" graphicTextGap="8.0">
+        <graphic><FontIcon iconLiteral="far-calendar-alt"/></graphic>
+    </Label>
+
+    <StackPane fx:id="bellWrap" alignment="TOP_RIGHT" minWidth="-Infinity">
+        <Button fx:id="bellButton" onAction="#openAlerts" styleClass="icon-button, bell-button" focusTraversable="false">
+            <graphic><FontIcon iconLiteral="far-bell"/></graphic>
+        </Button>
+        <Label fx:id="bellBadge" styleClass="bell-badge" mouseTransparent="true">
+            <StackPane.margin><Insets top="1" right="1"/></StackPane.margin>
+        </Label>
+    </StackPane>
+
+    <HBox fx:id="userChip" styleClass="user-chip" alignment="CENTER_LEFT" spacing="10.0" minWidth="-Infinity"
+          onMouseClicked="#openUserMenu">
+        <StackPane alignment="BOTTOM_RIGHT">
+            <StackPane styleClass="avatar">
+                <Label fx:id="avatarText" styleClass="avatar-text"/>
+            </StackPane>
+            <Region styleClass="online-dot" mouseTransparent="true"/>
         </StackPane>
         <VBox spacing="0.0">
-            <Label text="User" styleClass="user-name"/>
-            <Label text="Personal Workspace" styleClass="user-sub"/>
+            <Label fx:id="userName" styleClass="user-name"/>
+            <Label fx:id="workspaceName" styleClass="user-sub"/>
         </VBox>
+        <FontIcon iconLiteral="fas-chevron-down" styleClass="crumb-sep"/>
     </HBox>
 
     <HBox fx:id="windowButtons" styleClass="window-buttons" alignment="CENTER" spacing="2.0" minWidth="-Infinity">

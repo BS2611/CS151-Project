@@ -1,7 +1,10 @@
 package cs151.application;
 
+import cs151.model.AppSettings;
+import cs151.model.BackupService;
 import cs151.model.Goal;
 import cs151.model.GoalPlanner;
+import cs151.model.SettingsStore;
 import cs151.model.SeedData;
 import cs151.model.SqliteDAL;
 import cs151.model.Milestone;
@@ -12,15 +15,23 @@ import cs151.controller.MilestoneController;
 import cs151.controller.MilestoneListController;
 import cs151.controller.TaskController;
 import cs151.controller.TaskListController;
+import cs151.controller.GoalStatusController;
 import javafx.application.Application;
 import javafx.fxml.FXMLLoader;
+import cs151.view.BrandLogo;
+import cs151.view.GoalDialogs;
 import cs151.view.Motion;
 import cs151.view.WinFrame;
+import cs151.view.WinIcon;
+import javafx.scene.input.KeyCode;
+import javafx.scene.input.KeyCodeCombination;
+import javafx.scene.input.KeyCombination;
 import cs151.view.WindowChrome;
 import javafx.scene.Parent;
 import javafx.geometry.Pos;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
+import javafx.stage.Modality;
 import javafx.stage.StageStyle;
 import javafx.scene.Scene;
 import javafx.scene.paint.Color;
@@ -48,10 +59,17 @@ public class Main extends Application {
     private static StackPane pageHost;
     private static StackPane overlayLayer;
 
+    /** The items of the sidebar that can be highlighted as the current section. */
+    public enum NavItem { HOME, DASHBOARD, GOALS, SETTINGS }
+
+    /** The user's preferences (loaded on start, changed on the Settings page). */
+    private static final SettingsStore settingsStore = new SettingsStore();
+    private static AppSettings settings = new AppSettings();
+
     /**
-     * True while the Home page is showing, so the sidebar highlights the right item.
+     * The section that is showing, so the sidebar highlights the right item.
      */
-    private static boolean homeActive = true;
+    private static NavItem activeNav = NavItem.HOME;
 
     /**
      * Text of the breadcrumb in the top bar, set by every showXxx method.
@@ -69,10 +87,12 @@ public class Main extends Application {
     @Override
     public void start(Stage primaryStage) throws IOException {
         loadFonts();
+        WinIcon.setAppId("SJSU.CS151.MyGoalTracker"); // before the window exists, so the task bar uses its icon
 
         // v0.6: make sure the sample goals and milestones exist on first launch
         goalPlanner = new GoalPlanner(new SqliteDAL());
         SeedData.seedIfEmpty(goalPlanner);
+        settings = settingsStore.load();
 
         stage = primaryStage;
         // Windows/Linux: frameless window with our own buttons. macOS: the normal macOS window frame (UNIFIED:
@@ -84,6 +104,7 @@ public class Main extends Application {
         scene.getStylesheets().add(
                 Main.class.getResource("/cs151/view/css/application.css").toExternalForm()
         );
+        applySettings(scene);
         scene.setFill(Color.web("#FFFFFF"));
         Motion.install(scene);
 
@@ -92,8 +113,11 @@ public class Main extends Application {
         stage.setMinWidth(900);
         stage.setMinHeight(600);
         stage.setTitle("Personal Goal Planner");
+        stage.getIcons().setAll(logoIcons());
         stage.setScene(scene);
+        installShortcuts(scene);
         stage.show();
+        WinIcon.apply(stage); // Windows: sends the logo to the task bar and Alt+Tab (JavaFX does not for this window)
 
         // Windows: give the frameless window native snap/resize/drag; otherwise move and resize it from Java.
         if (WindowChrome.isMac()) {
@@ -131,10 +155,144 @@ public class Main extends Application {
             }
         });
 
-        StackPane shell = new StackPane(pageHost, overlayLayer, toasts);
+        // a transparent layer for the confetti when a goal is completed
+        javafx.scene.layout.Pane confetti = new javafx.scene.layout.Pane();
+        confetti.setMouseTransparent(true);
+        Motion.setConfettiLayer(confetti);
+
+        StackPane shell = new StackPane(pageHost, overlayLayer, confetti, toasts);
         shell.getStyleClass().add("window-shell");
-        pageHost.getChildren().add(loadView("home-view.fxml"));
+        // the page chosen in Settings (Home by default)
+        switch (settings.getStartPage()) {
+            case DASHBOARD -> {
+                activeNav = NavItem.DASHBOARD;
+                breadcrumb = "Workspace  ›  Dashboard";
+                pageHost.getChildren().add(loadView("dashboard-view.fxml"));
+            }
+            case GOALS -> {
+                activeNav = NavItem.GOALS;
+                breadcrumb = "Goals";
+                pageHost.getChildren().add(loadView("goal-list-view.fxml"));
+            }
+            default -> pageHost.getChildren().add(loadView("home-view.fxml"));
+        }
         return shell;
+    }
+
+    /** The logo in every size the window icon needs (the task bar and Alt+Tab pick the best fit). */
+    private static java.util.List<javafx.scene.image.Image> logoIcons() {
+        return BrandLogo.icons();
+    }
+
+    /** Keyboard shortcuts of the main window (Ctrl+K for the search box is added by the top bar). */
+    private static void installShortcuts(Scene target) {
+        shortcut(target, KeyCode.N, () -> showGoalPage());
+        shortcut(target, KeyCode.DIGIT1, () -> showHomePage());
+        shortcut(target, KeyCode.DIGIT2, () -> showDashboardPage());
+        shortcut(target, KeyCode.DIGIT3, () -> showGoalListPage());
+        shortcut(target, KeyCode.COMMA, () -> showSettingsPage());
+        shortcut(target, KeyCode.SLASH, () -> GoalDialogs.showShortcuts());
+    }
+
+    @FunctionalInterface
+    private interface Action {
+        void run() throws IOException;
+    }
+
+    private static void shortcut(Scene target, KeyCode key, Action action) {
+        target.getAccelerators().put(new KeyCodeCombination(key, KeyCombination.SHORTCUT_DOWN), () -> {
+            try {
+                hideOverlay();
+                action.run();
+            } catch (IOException e) {
+                Motion.toast("Could not open the page.", true);
+            }
+        });
+    }
+
+    /** The preferences the pages read (name, accent colour, density, ...). */
+    public static AppSettings getSettings() {
+        return settings;
+    }
+
+    /** Remembers whether the sidebar is collapsed to icons (saved at once; a failure only means it is not kept). */
+    public static void setSidebarCollapsed(boolean collapsed) {
+        settings.setSidebarCollapsed(collapsed);
+        try {
+            settingsStore.save(settings);
+        } catch (cs151.model.PersistenceException ignored) {
+            // the sidebar still changes for this session
+        }
+    }
+
+    /**
+     * Makes the given preferences the current ones: saves them in the settings file and recolours the window.
+     *
+     * @throws cs151.model.PersistenceException if the file cannot be written (the preferences still apply until the app closes)
+     */
+    public static void updateSettings(AppSettings newSettings) {
+        boolean collapsed = settings.isSidebarCollapsed(); // changed with the sidebar button, not on the Settings page
+        settings = newSettings.copy();
+        settings.setSidebarCollapsed(collapsed);
+        if (scene != null) {
+            applySettings(scene);
+        }
+        settingsStore.save(settings);
+    }
+
+    /** Saves a backup ZIP of the goals database and the settings. */
+    public static void exportBackup(java.nio.file.Path target) {
+        BackupService.export(SqliteDAL.DEFAULT_DB_PATH, settingsStore.getFile(), target);
+    }
+
+    /**
+     * Replaces the goals database and the settings with the content of a backup ZIP and applies the restored
+     * settings (the pages read the data from the database each time, so they show it when they are reopened).
+     *
+     * @throws cs151.model.ValidationException if the file is not a valid backup (nothing is changed)
+     */
+    public static BackupService.RestoreResult importBackup(java.nio.file.Path backup) {
+        BackupService.RestoreResult result =
+                BackupService.restore(backup, SqliteDAL.DEFAULT_DB_PATH, settingsStore.getFile());
+        settings = settingsStore.load();
+        if (scene != null) {
+            applySettings(scene);
+        }
+        return result;
+    }
+
+    /** The location of the settings file (shown on the Settings page). */
+    public static java.nio.file.Path getSettingsFile() {
+        return settingsStore.getFile();
+    }
+
+    /**
+     * Puts the accent colour and density of the current preferences on a scene: the colour tokens of the
+     * stylesheet are replaced on the root node, and a "compact" style class tightens the spacing.
+     */
+    public static void applySettings(Scene target) {
+        Parent root = target.getRoot();
+        Motion.setAnimationsEnabled(settings.isAnimations());
+        root.setStyle(settings.getAccent().toStyle());
+        root.getStyleClass().remove("compact");
+        if (settings.getDensity() == AppSettings.Density.COMPACT) {
+            root.getStyleClass().add("compact");
+        }
+    }
+
+    /** Shows the Settings page. */
+    public static void showSettingsPage() throws IOException {
+        activeNav = NavItem.SETTINGS;
+        breadcrumb = "Workspace  ›  Settings";
+        setPage(loadView("settings-view.fxml"));
+    }
+
+    /** Deletes all goals (with their milestones, tasks and progress) and stores the sample data again. */
+    public static void resetToSampleData() {
+        for (Goal goal : goalPlanner.getAllGoals()) {
+            goalPlanner.deleteGoal(goal.getId());
+        }
+        SeedData.seedIfEmpty(goalPlanner);
     }
 
     /**
@@ -178,8 +336,8 @@ public class Main extends Application {
         }
     }
 
-    public static boolean isHomeActive() {
-        return homeActive;
+    public static NavItem getActiveNav() {
+        return activeNav;
     }
 
     public static String getBreadcrumb() {
@@ -203,13 +361,61 @@ public class Main extends Application {
     }
 
     public static void showHomePage() throws IOException {
-        homeActive = true;
+        activeNav = NavItem.HOME;
         breadcrumb = "Home";
         setPage(loadView("home-view.fxml"));
     }
 
+    /** Shows the Dashboard page: all goals in a table (soonest target date first) plus the summary panels. */
+    public static void showDashboardPage() throws IOException {
+        activeNav = NavItem.DASHBOARD;
+        breadcrumb = "Workspace  ›  Dashboard";
+        setPage(loadView("dashboard-view.fxml"));
+    }
+
+    /**
+     * Opens the Goal Status page of a goal in its own modal window (the main window cannot be used until it is
+     * closed). The window shows the progress of the goal in a pie chart.
+     *
+     * @param goal     the goal to show
+     * @param onClosed run after the window was closed (for example to refresh the page behind it); may be null
+     */
+    public static void showGoalStatusWindow(Goal goal, Runnable onClosed) throws IOException {
+        FXMLLoader loader = createLoader("goal-status-view.fxml");
+        Parent root = loader.load();
+
+        Stage dialog = new Stage(StageStyle.TRANSPARENT);
+        dialog.initOwner(stage);
+        dialog.initModality(Modality.APPLICATION_MODAL);
+        dialog.setTitle("Goal Status");
+        dialog.getIcons().setAll(logoIcons());
+
+        Scene dialogScene = new Scene(root);
+        dialogScene.setFill(Color.TRANSPARENT);
+        dialogScene.getStylesheets().add(
+                Main.class.getResource("/cs151/view/css/application.css").toExternalForm());
+        applySettings(dialogScene);
+        dialog.setScene(dialogScene);
+
+        GoalStatusController controller = loader.getController();
+        controller.setGoal(goal, dialog);
+
+        // centre the window over the main window once its size is known
+        dialog.setOnShown(event -> {
+            dialog.setX(stage.getX() + (stage.getWidth() - dialog.getWidth()) / 2);
+            dialog.setY(stage.getY() + (stage.getHeight() - dialog.getHeight()) / 2);
+        });
+        dialog.showAndWait();
+
+        if (controller.isMilestonesRequested()) {
+            showMilestoneListPage(goal);
+        } else if (onClosed != null) {
+            onClosed.run();
+        }
+    }
+
     public static void showGoalPage() throws IOException {
-        homeActive = false;
+        activeNav = NavItem.GOALS;
         breadcrumb = "Goals  \u203A  New Goal";
         setPage(loadView("goal-view.fxml"));
     }
@@ -218,7 +424,7 @@ public class Main extends Application {
      * Shows the Goal page in edit mode for an existing goal.
      */
     public static void showEditGoalPage(Goal goal) throws IOException {
-        homeActive = false;
+        activeNav = NavItem.GOALS;
         breadcrumb = "Goals  \u203A  Edit Goal";
         FXMLLoader loader = createLoader("goal-view.fxml");
         setPage(loader.load());
@@ -233,7 +439,7 @@ public class Main extends Application {
 
 /** Shows the Goal List with the given text pre-filled in its search box (null or blank for none). */
 public static void showGoalListPage(String search) throws IOException {
-    homeActive = false;
+    activeNav = NavItem.GOALS;
     breadcrumb = "Goals";
     pendingSearch = search == null || search.isBlank() ? null : search.trim();
     setPage(loadView("goal-list-view.fxml"));
@@ -247,14 +453,14 @@ public static void showSearchPage() throws IOException {
 /** Shows the Global Search page and runs a search for the given text (null or blank for none). */
 public static void showSearchPage(String query) throws IOException {
     pendingGlobalSearch = query == null || query.isBlank() ? null : query.trim();
-    homeActive = false;
+    activeNav = NavItem.GOALS;
     breadcrumb = "Search";
     setPage(loadView("search-view.fxml"));
 }
 
 /** Shows the Milestone page (create form) with the given goal pre-selected. */
 public static void showMilestonePage(Goal goal) throws IOException {
-    homeActive = false;
+    activeNav = NavItem.GOALS;
     breadcrumb = "Goals  ›  New Milestone";
     FXMLLoader loader = createLoader("milestone-view.fxml");
     setPage(loader.load());
@@ -267,7 +473,7 @@ public static void showMilestonePage(Goal goal) throws IOException {
      * Shows the Milestone page in edit mode for an existing milestone.
      */
     public static void showMilestoneEditPage(Goal goal, Milestone milestone) throws IOException {
-        homeActive = false;
+        activeNav = NavItem.GOALS;
         breadcrumb = "Goals  ›  Milestones  ›  Edit Milestone";
 
         FXMLLoader loader = createLoader("milestone-view.fxml");
@@ -282,7 +488,7 @@ public static void showMilestonePage(Goal goal) throws IOException {
      * Shows the Milestone List page with all milestones of the given goal.
      */
     public static void showMilestoneListPage(Goal goal) throws IOException {
-        homeActive = false;
+        activeNav = NavItem.GOALS;
         breadcrumb = "Goals  \u203A  Milestones";
         FXMLLoader loader = createLoader("milestone-list-view.fxml");
         setPage(loader.load());
@@ -297,7 +503,7 @@ public static void showMilestonePage(Goal goal) throws IOException {
     public static void showTaskPage(Milestone milestone)
             throws IOException {
 
-        homeActive = false;
+        activeNav = NavItem.GOALS;
         breadcrumb = "Goals  ›  Milestones  ›  New Task";
 
         FXMLLoader loader =
@@ -317,7 +523,7 @@ public static void showMilestonePage(Goal goal) throws IOException {
     public static void showTaskListPage(Milestone milestone)
             throws IOException {
 
-        homeActive = false;
+        activeNav = NavItem.GOALS;
         breadcrumb = "Goals  ›  Milestones  ›  Tasks";
 
         FXMLLoader loader =
@@ -337,7 +543,7 @@ public static void showMilestonePage(Goal goal) throws IOException {
     public static void showProgressPage(Task task)
             throws IOException {
 
-        homeActive = false;
+        activeNav = NavItem.GOALS;
         breadcrumb = "Goals  ›  Milestones  ›  Tasks  ›  New Progress";
 
         FXMLLoader loader =
@@ -357,7 +563,7 @@ public static void showMilestonePage(Goal goal) throws IOException {
     public static void showProgressListPage(Task task)
             throws IOException {
 
-        homeActive = false;
+        activeNav = NavItem.GOALS;
         breadcrumb =
                 "Goals  ›  Milestones  ›  Tasks  ›  Progress History";
 
